@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ROS Lecture 1: Middleware, the ROS Master and ROS Distributions</title>
+<link rel="stylesheet" href="deck/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="deck/deck.css">
+</head>
+<body>
+<!-- Controls: arrows or space = next; F = full screen; N = speaker notes; A = show all builds; 1-4 = pick an answer on quiz slides.
+     Open with ?all to show every build (use this to print to PDF). YouTube needs a local server: python3 -m http.server -->
+<!-- shared icons -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="arm" viewBox="0 0 100 100">
+      <rect x="18" y="84" width="46" height="10" rx="2" fill="currentColor"/>
+      <path d="M41 84 L41 60 L66 34" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="41" cy="60" r="7" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <circle cx="66" cy="34" r="6" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <path d="M66 34 L82 22 M76 14 L86 22 L80 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cam" viewBox="0 0 100 100">
+      <rect x="8" y="28" width="84" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="7"/>
+      <path d="M34 28 L40 16 L60 16 L66 28" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+      <circle cx="50" cy="57" r="16" fill="none" stroke="currentColor" stroke-width="7"/>
+    </symbol>
+    <symbol id="chip" viewBox="0 0 100 100">
+      <rect x="18" y="18" width="64" height="64" rx="6" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M32 8v10M50 8v10M68 8v10M32 82v10M50 82v10M68 82v10M8 32h10M8 50h10M8 68h10M82 32h10M82 50h10M82 68h10" stroke="currentColor" stroke-width="5"/>
+    </symbol>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3F3F3F"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1591DC"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D51C39"/></marker>
+  </defs>
+</svg>
+<div id="deck" data-footer="VNR VJIET  ·  Robot Operating System  ·  Lecture 1">
+
+<section class="slide title" data-time="0:00">
+  <div class="org">VNR Vignana Jyothi Institute of Engineering and Technology, Hyderabad</div>
+  <div class="ttl">Middleware, the ROS Master<br>and ROS Distributions</div>
+  <div class="sub">Robot Operating System · Unit I · Lecture 1</div>
+  <div class="date">AY 2026</div>
+  <div class="who">B.Tech IV Semester · Course 25PC1RA203</div>
+  <svg class="hero" viewBox="0 0 330 470">
+    <g fill="#DEEBF7" stroke="#1E4E79" stroke-width="4"><circle cx="70" cy="80" r="34"/><circle cx="250" cy="130" r="34"/><circle cx="90" cy="240" r="34"/></g>
+    <path d="M100 90 L220 125 M80 112 L88 205 M120 235 L222 150" stroke="#4BB8FA" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" class="flowing" fill="none"/>
+    <use href="#arm" x="150" y="290" width="170" height="170" style="color:#1E4E79"/>
+  </svg>
+  <aside class="notes">Welcome to the first lecture. Today: why robots need middleware, how ROS 1 and ROS 2 find nodes, and which version to install.</aside>
+</section>
+
+<section class="slide" data-time="2:00">
+  <h1>Today in Four Steps</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>By the end of this lecture you can explain <b>why ROS exists</b>, how ROS 1 and ROS 2 <b>find nodes</b>, and <b>which version to install</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 300" width="1154" height="300"><g class="f"><circle cx="145" cy="150" r="30" fill="#1E4E79"/><text x="145" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">1</text><text x="145" y="222" font-size="22" font-weight="700" text-anchor="middle">Programs and robots</text><text x="145" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">one robot, many programs</text></g><g class="f"><path class="draw" pathLength="1" d="M172 150 L404 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="432" cy="150" r="30" fill="#3F3F3F"/><text x="432" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">2</text><text x="432" y="222" font-size="22" font-weight="700" text-anchor="middle">Middleware</text><text x="432" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">one layer that connects them</text></g><g class="f"><path class="draw" pathLength="1" d="M459 150 L691 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="719" cy="150" r="30" fill="#1591DC"/><text x="719" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">3</text><text x="719" y="222" font-size="22" font-weight="700" text-anchor="middle">Finding each other</text><text x="719" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">ROS 1 master vs ROS 2 DDS</text></g><g class="f"><path class="draw" pathLength="1" d="M746 150 L978 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="1006" cy="150" r="30" fill="#D51C39"/><text x="1006" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">4</text><text x="1006" y="222" font-size="22" font-weight="700" text-anchor="middle">ROS distributions</text><text x="1006" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">which version to use</text></g></svg></div>
+  </div>
+  
+  <aside class="notes">We start from the very basics: what a robot program looks like. Then we build up step by step to middleware, to how ROS 1 and ROS 2 differ, and finally which distribution you will install in the lab. After every few slides there is a short quiz.</aside>
+</section>
+<section class="slide" data-time="4:00">
+  <h1>Where ROS Came From</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS was created at <b>Willow Garage</b> to run robots like the PR2: <b>many programs, one robot</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:50px"><div class="col f">
+ <div class="video" data-yt="0S2dc_B-6Kg" data-title="Willow Garage PR2 robot" style="width:650px"><span class="offline">Needs internet</span></div></div>
+ <div class="col" style="gap:12px;justify-content:center">
+  <div class="colhead f">Willow Garage PR2, 2009</div>
+  <div class="box left f">✔ Opens an office door</div><div class="box left f">✔ Finds a wall socket</div><div class="box left f">✔ Plugs itself in to charge</div>
+  <div class="callout f">Navigation, vision and arm control ran as <b>separate programs</b> that worked together</div></div></div>
+  </div>
+  <div class="fn"><div>1. Willow Garage, PR2 milestone demonstration, 2009. Video: YouTube (ID to be confirmed before class).</div><div>2. ROS Wiki, “ROS/Introduction”, wiki.ros.org.</div></div>
+  <aside class="notes">Play the first 40 seconds. [Check that the embedded video is the PR2 door-and-plug demo before class; the video ID was not verified.] Ask: how many separate things must this robot do? See the door, plan a path, move the arm, plug in. In ROS each of these is its own program. That is the idea we unpack now.</aside>
+</section>
+<section class="slide" data-time="6:00">
+  <h1>What Is a Robot?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A robot is a machine that <b>senses</b>, <b>thinks</b> and <b>acts</b>, over and over in a loop.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 330" width="1154" height="330"><defs></defs><g class="f"><rect x="80" y="30" width="240" height="190" fill="#F2F2F2"/><use href="#cam" x="165" y="46" width="70" height="70" style="color:#1E4E79"/><text x="200" y="158" font-size="28" font-weight="700" text-anchor="middle">Sense</text><text x="200" y="190" font-size="16" fill="#3F3F3F" text-anchor="middle">camera, lidar, wheel encoders</text></g><g class="f"><rect x="457" y="30" width="240" height="190" fill="#F2F2F2"/><use href="#chip" x="542" y="46" width="70" height="70" style="color:#1E4E79"/><text x="577" y="158" font-size="28" font-weight="700" text-anchor="middle">Think</text><text x="577" y="190" font-size="16" fill="#3F3F3F" text-anchor="middle">decide what to do next</text></g><g class="f"><rect x="834" y="30" width="240" height="190" fill="#F2F2F2"/><use href="#arm" x="919" y="46" width="70" height="70" style="color:#1E4E79"/><text x="954" y="158" font-size="28" font-weight="700" text-anchor="middle">Act</text><text x="954" y="190" font-size="16" fill="#3F3F3F" text-anchor="middle">motors, gripper, wheels</text></g><g class="f"><path d="M322 125 H449" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><path d="M699 125 H826" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/></g><g class="f"><path class="draw" pathLength="1" d="M954 224 V282 H200 V226" fill="none" stroke="#1591DC" stroke-width="3.5" marker-end="url(#ahb)"/><text x="577" y="312" font-size="19" fill="#1591DC" text-anchor="middle" font-weight="700">the world changes, so the robot senses again</text></g></svg></div>
+  </div>
+  
+  <aside class="notes">A definition to start from. Sense: sensors measure the world. Think: software decides. Act: actuators move something. Then the world has changed, so we sense again. A mobile robot does this tens of times per second. Every robot you will meet in this course is this loop.</aside>
+</section>
+<section class="slide" data-time="8:00">
+  <h1>Many Small Programs</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A robot runs <b>many small programs</b> at the same time. Each program has <b>one job</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px"><svg viewBox="0 0 1154 190" width="1154" height="190"><g class="f"><rect x="5" y="30" width="205" height="110" fill="#DEEBF7"/><text x="107.5" y="83.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Camera driver</text><text x="107.5" y="107.0" font-size="16" text-anchor="middle" fill="#3F3F3F">reads the camera</text></g><g class="f"><path d="M214 85 H314" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><text x="264" y="68" font-size="15" fill="#7F7F7F" text-anchor="middle">images</text></g><g class="f"><rect x="318" y="30" width="205" height="110" fill="#DEEBF7"/><text x="420.5" y="83.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Object detector</text><text x="420.5" y="107.0" font-size="16" text-anchor="middle" fill="#3F3F3F">finds the cup</text></g><g class="f"><path d="M527 85 H627" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><text x="577" y="68" font-size="15" fill="#7F7F7F" text-anchor="middle">cup position</text></g><g class="f"><rect x="631" y="30" width="205" height="110" fill="#DEEBF7"/><text x="733.5" y="83.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Planner</text><text x="733.5" y="107.0" font-size="16" text-anchor="middle" fill="#3F3F3F">chooses a path</text></g><g class="f"><path d="M840 85 H940" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><text x="890" y="68" font-size="15" fill="#7F7F7F" text-anchor="middle">commands</text></g><g class="f"><rect x="944" y="30" width="205" height="110" fill="#DEEBF7"/><text x="1046.5" y="83.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Motor controller</text><text x="1046.5" y="107.0" font-size="16" text-anchor="middle" fill="#3F3F3F">moves the wheels</text></g><g class="f"><path d="M10 160 H246 M310 160 H546 M610 160 H846 M910 160 H1146" stroke="#1591DC" stroke-width="2" opacity="0"/><text x="577" y="170" font-size="19" fill="#1E4E79" text-anchor="middle" font-weight="700">each box is one program (a “process”) with one job</text></g></svg><div class="pills"><div class="pill f">built on its own</div><div class="pill f">tested on its own</div><div class="pill f">replaced on its own</div></div></div>
+  </div>
+  
+  <aside class="notes">A running program is called a process. Here the robot has four: one reads the camera, one detects the cup, one plans, one drives the wheels. Why split it like this? Because each part can be built by a different person, tested alone, and swapped later, for example a new camera needs only a new driver. Hold on to this: it is the answer to the first quiz.</aside>
+</section>
+<section class="slide" data-time="11:00">
+  <h1>But They Must Talk</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>The programs must <b>exchange data</b> while running. That raises three questions.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px"><svg viewBox="0 0 1154 110" width="1154" height="110"><g><rect x="5" y="20" width="205" height="70" fill="#F2F2F2"/><text x="107.5" y="63.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Camera driver</text></g><text x="264" y="66" font-size="40" font-weight="700" fill="#D51C39" text-anchor="middle" class="pulse">?</text><g><rect x="318" y="20" width="205" height="70" fill="#F2F2F2"/><text x="420.5" y="63.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Object detector</text></g><text x="577" y="66" font-size="40" font-weight="700" fill="#D51C39" text-anchor="middle" class="pulse">?</text><g><rect x="631" y="20" width="205" height="70" fill="#F2F2F2"/><text x="733.5" y="63.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Planner</text></g><text x="890" y="66" font-size="40" font-weight="700" fill="#D51C39" text-anchor="middle" class="pulse">?</text><g><rect x="944" y="20" width="205" height="70" fill="#F2F2F2"/><text x="1046.5" y="63.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Motor controller</text></g></svg><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px"><div class="f" style="border:1.5px solid #3F3F3F;padding:14px 16px;text-align:center"><div style="font-size:30px;font-weight:700;color:#D51C39">Where?</div><div style="font-size:22px;line-height:30px;margin-top:6px">Where is the other program, and how do I reach it?</div></div><div class="f" style="border:1.5px solid #3F3F3F;padding:14px 16px;text-align:center"><div style="font-size:30px;font-weight:700;color:#D51C39">What?</div><div style="font-size:22px;line-height:30px;margin-top:6px">In what format is the data written?</div></div><div class="f" style="border:1.5px solid #3F3F3F;padding:14px 16px;text-align:center"><div style="font-size:30px;font-weight:700;color:#D51C39">How?</div><div style="font-size:22px;line-height:30px;margin-top:6px">How do I send it fast and without loss?</div></div></div><div class="callout f">Solving these for every pair of programs is slow. We want to solve them <b>once</b>.</div></div>
+  </div>
+  
+  <aside class="notes">The detector needs the images from the camera driver. How does it find the driver? In what format are images written? How do we send megabytes per second without losing frames? If every team solves this again for every pair of programs, we waste years. So we want a shared solution.</aside>
+</section>
+<section class="slide mcq" data-time="13:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q1</span>Why is robot software split into many small programs instead of one big program?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>Linux does not allow big programs</span></div><div class="opt ok"><span class="k">B</span><span>Each program has one job and can be built, tested and replaced on its own</span></div><div class="opt"><span class="k">C</span><span>Robots have only one sensor</span></div><div class="opt"><span class="k">D</span><span>It makes the robot run slower</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>B.</b> One job per program means a new camera needs only a new camera driver. The rest stays untouched.</div>
+  </div>
+  <aside class="notes">Answer is B, modularity. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+<section class="slide" data-time="15:00">
+  <h1>What Is Middleware?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Middleware is the <b>shared layer</b> that answers where, what and how for every program.</span></div>
+  <div class="body ctr ">
+<div class="cols w40" style="column-gap:60px"><div class="col" style="justify-content:center;gap:18px">
+ <div class="defn f"><b>Middleware</b> is software that sits between the operating system and your programs and takes care of <b>communication</b>.</div>
+ <div class="box f">Its three jobs: <b>find</b> · <b>format</b> · <b>deliver</b></div></div>
+ <div class="col" style="justify-content:center"><svg viewBox="0 0 600 400" width="600" height="400"><g class="f"><rect x="20" y="302" width="560" height="86" fill="#D9D9D9"/><text x="300" y="342" font-size="28" font-weight="700" fill="#000" text-anchor="middle">Hardware</text><text x="300" y="370" font-size="18" fill="#3F3F3F" text-anchor="middle">sensors, motors, computer</text></g><g class="f"><rect x="20" y="202" width="560" height="86" fill="#BFBFBF"/><text x="300" y="242" font-size="28" font-weight="700" fill="#000" text-anchor="middle">Operating system</text><text x="300" y="270" font-size="18" fill="#3F3F3F" text-anchor="middle">Ubuntu, Windows</text></g><g class="f"><rect x="20" y="102" width="560" height="86" fill="#1591DC"/><text x="300" y="142" font-size="28" font-weight="700" fill="#fff" text-anchor="middle">Middleware</text><text x="300" y="170" font-size="18" fill="#fff" text-anchor="middle">finds, formats and delivers data</text></g><g class="f"><rect x="20" y="2" width="560" height="86" fill="#DEEBF7"/><text x="300" y="42" font-size="28" font-weight="700" fill="#000" text-anchor="middle">Applications</text><text x="300" y="70" font-size="18" fill="#3F3F3F" text-anchor="middle">your programs (nodes)</text></g></svg></div></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1.</div></div>
+  <aside class="notes">Read the definition aloud. The picture is a stack. At the bottom is hardware, then the operating system. Your programs sit on top. Middleware is the layer in between that handles the three questions from before: find the other program, format the data, deliver it. ROS has exactly these three layers: OS, middleware and application.</aside>
+</section>
+<section class="slide" data-time="17:00">
+  <h1>One Layer Instead of Many Links</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A shared communication layer replaces a tangle of <b>custom connections</b> with one <b>standard</b> one.</span></div>
+  <div class="body nofn ctr ">
+<div class="cols"><div class="col f"><div class="colhead">Without middleware</div><svg viewBox="0 0 540 290" width="540" height="290"><line x1="270" y1="30" x2="384" y2="113" stroke="#D51C39" stroke-width="2" opacity="0.7"/><line x1="270" y1="30" x2="341" y2="247" stroke="#D51C39" stroke-width="2" opacity="0.7"/><line x1="270" y1="30" x2="199" y2="247" stroke="#D51C39" stroke-width="2" opacity="0.7"/><line x1="270" y1="30" x2="156" y2="113" stroke="#D51C39" stroke-width="2" opacity="0.7"/><line x1="384" y1="113" x2="341" y2="247" stroke="#D51C39" stroke-width="2" opacity="0.7"/><line x1="384" y1="113" x2="199" y2="247" stroke="#D51C39" stroke-width="2" opacity="0.7"/><line x1="384" y1="113" x2="156" y2="113" stroke="#D51C39" stroke-width="2" opacity="0.7"/><line x1="341" y1="247" x2="199" y2="247" stroke="#D51C39" stroke-width="2" opacity="0.7"/><line x1="341" y1="247" x2="156" y2="113" stroke="#D51C39" stroke-width="2" opacity="0.7"/><line x1="199" y1="247" x2="156" y2="113" stroke="#D51C39" stroke-width="2" opacity="0.7"/><circle cx="270" cy="30" r="20" fill="#3F3F3F"/><circle cx="384" cy="113" r="20" fill="#3F3F3F"/><circle cx="341" cy="247" r="20" fill="#3F3F3F"/><circle cx="199" cy="247" r="20" fill="#3F3F3F"/><circle cx="156" cy="113" r="20" fill="#3F3F3F"/></svg><div class="box sm">5 programs need <b class="red">10</b> custom connections</div></div>
+<div class="col f"><div class="colhead">With middleware</div><svg viewBox="0 0 540 290" width="540" height="290"><line x1="156" y1="113" x2="270" y2="150" stroke="#1591DC" stroke-width="3"/><line x1="199" y1="247" x2="270" y2="150" stroke="#1591DC" stroke-width="3"/><line x1="341" y1="247" x2="270" y2="150" stroke="#1591DC" stroke-width="3"/><line x1="384" y1="113" x2="270" y2="150" stroke="#1591DC" stroke-width="3"/><line x1="270" y1="30" x2="270" y2="150" stroke="#1591DC" stroke-width="3"/><rect x="205" y="130" width="130" height="40" fill="#1591DC"/><text x="270" y="157" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">Middleware</text><circle cx="270" cy="30" r="20" fill="#3F3F3F"/><circle cx="384" cy="113" r="20" fill="#3F3F3F"/><circle cx="341" cy="247" r="20" fill="#3F3F3F"/><circle cx="199" cy="247" r="20" fill="#3F3F3F"/><circle cx="156" cy="113" r="20" fill="#3F3F3F"/></svg><div class="box sm tint">5 programs need <b>5</b> connections to one layer</div></div></div>
+<div class="callout f">For <b>n</b> programs: n(n−1)/2 custom links, or just <b>n</b> with a shared layer</div>
+  </div>
+  
+  <aside class="notes">Count the red lines: five programs, ten connections, each one written and maintained by hand. Ten programs would need forty-five. With a shared layer every program connects once. This is why robotics, aerospace and cars all use middleware.</aside>
+</section>
+<section class="slide" data-time="19:00">
+  <h1>Peer-to-Peer Communication</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>In <b>peer-to-peer</b> communication, programs send data <b>directly</b> to each other, with nobody in the middle.</span></div>
+  <div class="body nofn ctr ">
+<div class="cols"><div class="col f"><div class="colhead">Through a middleman</div><svg viewBox="0 0 540 240" width="540" height="240"><rect x="10" y="90" width="110" height="70" fill="#DEEBF7"/><text x="65.0" y="133.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">A</text><rect x="420" y="90" width="110" height="70" fill="#DEEBF7"/><text x="475.0" y="133.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">B</text><rect x="215" y="85" width="110" height="80" fill="#BFBFBF"/><text x="270" y="122" font-size="20" font-weight="700" text-anchor="middle">Server</text><text x="270" y="146" font-size="14" text-anchor="middle" fill="#3F3F3F">in the middle</text><path d="M122 125 H212" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><path d="M328 125 H416" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><circle r="8" fill="#D51C39"><animateMotion dur="2.6s" repeatCount="indefinite" path="M122 125 H270 H418"/></circle></svg><div class="box sm">Every message makes <b class="red">2 hops</b></div></div>
+<div class="col f"><div class="colhead">Peer-to-peer</div><svg viewBox="0 0 540 240" width="540" height="240"><rect x="10" y="90" width="110" height="70" fill="#DEEBF7"/><text x="65.0" y="133.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">A</text><rect x="420" y="90" width="110" height="70" fill="#DEEBF7"/><text x="475.0" y="133.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">B</text><path d="M122 125 H416" stroke="#1591DC" stroke-width="4" marker-end="url(#ahb)"/><circle r="8" fill="#1591DC"><animateMotion dur="1.3s" repeatCount="indefinite" path="M122 125 H418"/></circle></svg><div class="box sm tint">Every message makes <b>1 hop</b>, straight to the receiver</div></div></div>
+<div class="callout f">In <b>peer-to-peer</b> communication, programs exchange data <b>directly</b>. ROS works this way.</div>
+  </div>
+  
+  <aside class="notes">Left: a server relays everything, so each message travels twice and the server is a bottleneck. Right: A sends straight to B. Watch the dots. Robots send camera images, so we want the shortest path. ROS uses peer-to-peer for data.</aside>
+</section>
+<section class="slide mcq" data-time="22:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q2</span>Which of these is <b>not</b> a job of middleware?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>Helping programs find each other</span></div><div class="opt"><span class="k">B</span><span>Converting data into bytes to send</span></div><div class="opt"><span class="k">C</span><span>Delivering messages between programs</span></div><div class="opt ok"><span class="k">D</span><span>Deciding which object the robot should pick up</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>D.</b> Choosing what to do is the job of your application, for example the planner. Middleware only moves the data.</div>
+  </div>
+  <aside class="notes">Answer is D. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+<section class="slide" data-time="24:00">
+  <h1>Step Zero: Discovery</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Direct communication needs a first step: programs must <b>find</b> each other.</span></div>
+  <div class="body nofn ctr ">
+<div class="defn f"><b>Discovery</b> is how a program learns which other programs exist and what data they offer.</div>
+<div class="cols" style="margin-top:6px"><div class="col f"><div class="colhead">Ask a directory <span class="muted">(ROS 1)</span></div><svg viewBox="0 0 540 215" width="540" height="215"><rect x="180" y="0" width="180" height="56" fill="#BFBFBF"/><text x="270.0" y="36.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Directory</text><rect x="10" y="150" width="150" height="56" fill="#DEEBF7"/><text x="85.0" y="186.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node A</text><rect x="380" y="150" width="150" height="56" fill="#DEEBF7"/><text x="455.0" y="186.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node B</text><path d="M110 148 L200 60" stroke="#3F3F3F" stroke-width="2.5" marker-end="url(#ah)"/><path d="M440 148 L350 60" stroke="#3F3F3F" stroke-width="2.5" marker-end="url(#ah)"/><text x="70" y="108" font-size="15" fill="#3F3F3F">“I exist”</text><text x="440" y="108" font-size="15" fill="#3F3F3F">“Where is A?”</text></svg></div>
+<div class="col f"><div class="colhead">Announce to everyone <span class="muted">(ROS 2)</span></div><svg viewBox="0 0 540 235" width="540" height="235"><circle cx="100" cy="58" r="14" fill="none" stroke="#1591DC" stroke-width="2.5"><animate attributeName="r" from="14" to="70" dur="2.4s" begin="0.0s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.9" to="0" dur="2.4s" begin="0.0s" repeatCount="indefinite"/></circle><circle cx="440" cy="58" r="14" fill="none" stroke="#1591DC" stroke-width="2.5"><animate attributeName="r" from="14" to="70" dur="2.4s" begin="0.8s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.9" to="0" dur="2.4s" begin="0.8s" repeatCount="indefinite"/></circle><circle cx="270" cy="203" r="14" fill="none" stroke="#1591DC" stroke-width="2.5"><animate attributeName="r" from="14" to="70" dur="2.4s" begin="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.9" to="0" dur="2.4s" begin="1.6s" repeatCount="indefinite"/></circle><rect x="45" y="30" width="110" height="56" fill="#DEEBF7"/><text x="100" y="65" font-size="21" font-weight="700" text-anchor="middle">Node A</text><rect x="385" y="30" width="110" height="56" fill="#DEEBF7"/><text x="440" y="65" font-size="21" font-weight="700" text-anchor="middle">Node B</text><rect x="215" y="175" width="110" height="56" fill="#DEEBF7"/><text x="270" y="210" font-size="21" font-weight="700" text-anchor="middle">Node C</text></svg></div></div>
+  </div>
+  
+  <aside class="notes">Peer-to-peer has a catch: before A can talk directly to B, it must know B exists and where it is. That step is discovery. There are two designs. ROS 1 uses a directory. ROS 2 lets every node announce itself, like a person shouting hello in a room. The rest of the lecture is about these two designs.</aside>
+</section>
+<section class="slide" data-time="26:00">
+  <h1>The ROS 1 Master</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>The <b>ROS 1 master</b> is a directory. Nodes register with it, look each other up, then talk <b>directly</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px"><svg viewBox="0 0 1154 360" width="1154" height="360"><rect x="457" y="10" width="240" height="76" fill="#BFBFBF"/><text x="577.0" y="46.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">ROS Master</text><text x="577.0" y="70.0" font-size="16" text-anchor="middle" fill="#3F3F3F">program: roscore</text><rect x="40" y="260" width="250" height="80" fill="#DEEBF7"/><text x="165.0" y="298.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Publisher node</text><text x="165.0" y="322.0" font-size="16" text-anchor="middle" fill="#3F3F3F">sends camera images</text><rect x="864" y="260" width="250" height="80" fill="#DEEBF7"/><text x="989.0" y="298.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Subscriber node</text><text x="989.0" y="322.0" font-size="16" text-anchor="middle" fill="#3F3F3F">wants camera images</text><g class="f"><path d="M200 256 L450 90" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><circle cx="332" cy="168" r="17" fill="#1E4E79"/><text x="332" y="175" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">1</text><text x="306" y="174" font-size="18" text-anchor="end">“I publish <tspan font-weight="700">camera</tspan>”</text></g><g class="f"><path d="M1000 258 L704 92" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><circle cx="866" cy="166" r="17" fill="#1E4E79"/><text x="866" y="173" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">2</text><text x="892" y="172" font-size="18">“Who publishes <tspan font-weight="700">camera</tspan>?”</text></g><g class="f"><path d="M680 96 L910 256" stroke="#1591DC" stroke-width="3" marker-end="url(#ahb)"/><circle cx="786" cy="170" r="17" fill="#1591DC"/><text x="786" y="177" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">3</text><text x="760" y="176" font-size="18" fill="#1591DC" font-weight="700" text-anchor="end">“Publisher is at …”</text></g><g class="f"><path d="M296 300 H858" stroke="#1591DC" stroke-width="5" marker-end="url(#ahb)"/><circle r="8" fill="#1591DC"><animateMotion dur="2.2s" repeatCount="indefinite" path="M296 300 H858"/></circle><circle cx="577" cy="258" r="17" fill="#1E4E79"/><text x="577" y="265" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">4</text><text x="577" y="340" font-size="19" fill="#1591DC" font-weight="700" text-anchor="middle">data flows directly (peer-to-peer)</text></g></svg><div class="callout f">A <b>node</b> is one ROS program. The master only <b>introduces</b> nodes, like a phone book. Your data never passes through it.</div></div>
+  </div>
+  <div class="fn"><div>1. ROS Wiki, “Master”, wiki.ros.org/Master.</div><div>2. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1.</div></div>
+  <aside class="notes">Define node: one ROS program. In ROS 1 you must start the master first, with the command roscore. Step 1: the publisher registers, saying it publishes camera. Step 2: the subscriber asks the master who publishes camera. Step 3: the master replies with the publisher address. Step 4: from now on the two nodes talk directly. The ROS Wiki compares the master to DNS: it gives lookup information and nothing else.</aside>
+</section>
+<section class="slide" data-time="28:00">
+  <h1>The Cost of a Master</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Everything depends on <b>one program</b>. That is the weakness of the ROS 1 design.</span></div>
+  <div class="body ctr ">
+<div class="cols"><div class="col f"><div class="colhead">Master running</div><svg viewBox="0 0 540 215" width="540" height="215"><rect x="185" y="0" width="170" height="56" fill="#E6F4EC" stroke="#2E8B57" stroke-width="2.5"/><text x="270.0" y="36.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Master</text><rect x="10" y="150" width="150" height="56" fill="#DEEBF7"/><text x="85.0" y="186.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node A</text><rect x="380" y="150" width="150" height="56" fill="#DEEBF7"/><text x="455.0" y="186.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node B</text><path d="M85 148 L200 60 M455 148 L340 60" stroke="#2E8B57" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M164 178 H376" stroke="#1591DC" stroke-width="4" marker-end="url(#ahb)"/></svg><div class="box sm">Nodes can find each other</div></div>
+<div class="col f"><div class="colhead">Master stopped</div><svg viewBox="0 0 540 215" width="540" height="215"><rect x="185" y="0" width="170" height="56" fill="#F8CFD5" stroke="#D51C39" stroke-width="2.5"/><text x="270.0" y="36.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Master</text><rect x="10" y="150" width="150" height="56" fill="#DEEBF7"/><text x="85.0" y="186.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node A</text><rect x="380" y="150" width="150" height="56" fill="#DEEBF7"/><text x="455.0" y="186.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node B</text><path d="M85 148 L200 60 M455 148 L340 60" stroke="#D51C39" stroke-width="2.5" stroke-dasharray="3 7"/><path d="M164 178 H376" stroke="#D51C39" stroke-width="3" stroke-dasharray="3 7"/><text x="270" y="170" font-size="38" font-weight="700" fill="#D51C39" text-anchor="middle">?</text><path d="M365 8 L391 34 M391 8 L365 34" stroke="#D51C39" stroke-width="6"/></svg><div class="box sm" style="background:#F8CFD5">Nodes cannot find each other</div></div></div>
+<div class="callout warn f">The master is a <b>single point of failure</b>: if it fails, the robot application is affected</div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. Comparison of ROS 1 and ROS 2 architecture.</div></div>
+  <aside class="notes">A single point of failure is one component whose failure stops the whole system. The textbook says that if the master fails to run, the complete ROS 1 application on the robot is affected. In a lab this is a nuisance. On a delivery robot or a drone it is dangerous. ROS 2 was designed to remove it.</aside>
+</section>
+<section class="slide mcq" data-time="30:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q3</span>In ROS 1, after the master has introduced a publisher and a subscriber, how does the data travel?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>Through the master</span></div><div class="opt ok"><span class="k">B</span><span>Directly between the two nodes</span></div><div class="opt"><span class="k">C</span><span>Through the internet only</span></div><div class="opt"><span class="k">D</span><span>Through a database</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>B.</b> The master keeps the directory only. Data flows peer-to-peer between the nodes.</div>
+  </div>
+  <aside class="notes">Answer is B. Links back to peer-to-peer and master. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+<section class="slide" data-time="33:00">
+  <h1>ROS 2: No Master</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS 2 removes the master. Nodes <b>discover each other</b> automatically through <b>DDS</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:50px"><div class="col f"><svg viewBox="0 0 640 345" width="640" height="345"><circle cx="90" cy="90" r="12" fill="none" stroke="#1591DC" stroke-width="2.5"><animate attributeName="r" from="12" to="80" dur="3s" begin="0.0s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.8" to="0" dur="3s" begin="0.0s" repeatCount="indefinite"/></circle><circle cx="300" cy="40" r="12" fill="none" stroke="#1591DC" stroke-width="2.5"><animate attributeName="r" from="12" to="80" dur="3s" begin="0.6s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.8" to="0" dur="3s" begin="0.6s" repeatCount="indefinite"/></circle><circle cx="520" cy="110" r="12" fill="none" stroke="#1591DC" stroke-width="2.5"><animate attributeName="r" from="12" to="80" dur="3s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.8" to="0" dur="3s" begin="1.2s" repeatCount="indefinite"/></circle><circle cx="170" cy="300" r="12" fill="none" stroke="#1591DC" stroke-width="2.5"><animate attributeName="r" from="12" to="80" dur="3s" begin="1.7999999999999998s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.8" to="0" dur="3s" begin="1.7999999999999998s" repeatCount="indefinite"/></circle><circle cx="430" cy="290" r="12" fill="none" stroke="#1591DC" stroke-width="2.5"><animate attributeName="r" from="12" to="80" dur="3s" begin="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.8" to="0" dur="3s" begin="2.4s" repeatCount="indefinite"/></circle><g class="f"><path class="draw" pathLength="1" d="M90 90 L300 40" stroke="#1591DC" stroke-width="3"/><path class="draw" pathLength="1" d="M300 40 L520 110" stroke="#1591DC" stroke-width="3"/><path class="draw" pathLength="1" d="M90 90 L170 300" stroke="#1591DC" stroke-width="3"/><path class="draw" pathLength="1" d="M170 300 L430 290" stroke="#1591DC" stroke-width="3"/><path class="draw" pathLength="1" d="M520 110 L430 290" stroke="#1591DC" stroke-width="3"/><path class="draw" pathLength="1" d="M300 40 L170 300" stroke="#1591DC" stroke-width="3"/><path class="draw" pathLength="1" d="M300 40 L430 290" stroke="#1591DC" stroke-width="3"/><path class="draw" pathLength="1" d="M90 90 L430 290" stroke="#1591DC" stroke-width="3"/></g><circle cx="90" cy="90" r="26" fill="#1E4E79"/><text x="90" y="97" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">A</text><circle cx="300" cy="40" r="26" fill="#1E4E79"/><text x="300" y="47" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">B</text><circle cx="520" cy="110" r="26" fill="#1E4E79"/><text x="520" y="117" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">C</text><circle cx="170" cy="300" r="26" fill="#1E4E79"/><text x="170" y="307" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">D</text><circle cx="430" cy="290" r="26" fill="#1E4E79"/><text x="430" y="297" font-size="19" fill="#fff" font-weight="700" text-anchor="middle">E</text></svg></div>
+<div class="col" style="justify-content:center;gap:16px"><div class="defn f"><b>DDS</b> (Data Distribution Service) is a standard communication middleware, already used in aerospace and defence.</div>
+<div class="box left f">ROS 2 uses a DDS implementation:<br><b>Fast DDS · Cyclone DDS · RTI Connext</b></div></div></div>
+<div class="callout f">No master means <b>no single point of failure</b></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. ROS 2 uses DDS as its middleware.</div></div>
+  <aside class="notes">Each node announces itself to the network, the rings in the animation, and listens for announcements from others. When two nodes find that they match, they connect directly. There is nothing to start first and nothing whose failure breaks the others. DDS is a standard already used in aerospace and defence, so ROS 2 reuses it rather than building its own. Several vendors implement it.</aside>
+</section>
+<section class="slide" data-time="35:00">
+  <h1>ROS 1 and ROS 2</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS 2 keeps the <b>ideas</b> of ROS 1 and fixes the <b>architecture</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><table class="rt" style="font-size:21px;width:100%"><tr><th></th><th>ROS 1</th><th>ROS 2</th></tr><tr><th class="l">Finding nodes</th><td>Master (<code>roscore</code>)</td><td style="background:#DEEBF7">Automatic, through DDS</td></tr><tr><th class="l">Middleware</th><td>Custom, TCP-based</td><td style="background:#DEEBF7">DDS</td></tr><tr><th class="l">If discovery fails</th><td>Single point of failure</td><td style="background:#DEEBF7">No master to fail</td></tr><tr><th class="l">Platforms</th><td>Mainly Linux</td><td style="background:#DEEBF7">Linux, Windows, macOS</td></tr><tr><th class="l">Security</th><td>Not built in</td><td style="background:#DEEBF7">Built in through DDS</td></tr></table></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. Table 1.1, comparison between ROS 1 and ROS 2.</div></div>
+  <aside class="notes">This table is from the textbook, page 12. Today we only discuss the first three rows. Platforms and security matter later. Also note what is the same: nodes, topics and services work in both, so what you learn about ROS 1 helps you in ROS 2.</aside>
+</section>
+<section class="slide mcq" data-time="37:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q4</span>Which ROS 2 feature replaces the ROS 1 master?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>A faster, bigger master</span></div><div class="opt ok"><span class="k">B</span><span>Automatic discovery built into DDS</span></div><div class="opt"><span class="k">C</span><span>A cloud server</span></div><div class="opt"><span class="k">D</span><span>The operating system</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>B.</b> Nodes announce themselves and find each other, so no central program is needed.</div>
+  </div>
+  <aside class="notes">Answer is B. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+<section class="slide" data-time="39:00">
+  <h1>What Is a Distribution?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>distribution</b> is a frozen, tested release of ROS, so your code does not break every week.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px"><svg viewBox="0 0 1154 280" width="1154" height="280"><path d="M20 100 H1134" stroke="#7F7F7F" stroke-width="4" stroke-dasharray="10 8" class="flowing"/><text x="20" y="80" font-size="19" font-weight="700" fill="#3F3F3F">ROS Rolling: development never stops</text><g class="f"><path d="M170 100 V170" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><circle cx="170" cy="100" r="9" fill="#3F3F3F"/><rect x="70" y="176" width="200" height="86" fill="#F2F2F2"/><text x="170" y="210" font-size="28" font-weight="700" text-anchor="middle" fill="#000">Humble</text><text x="170" y="240" font-size="20" fill="#3F3F3F" text-anchor="middle">May 2022</text></g><g class="f"><path d="M440 100 V170" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><circle cx="440" cy="100" r="9" fill="#3F3F3F"/><rect x="340" y="176" width="200" height="86" fill="#F2F2F2"/><text x="440" y="210" font-size="28" font-weight="700" text-anchor="middle" fill="#000">Iron</text><text x="440" y="240" font-size="20" fill="#3F3F3F" text-anchor="middle">May 2023</text></g><g class="f"><path d="M710 100 V170" stroke="#1591DC" stroke-width="3" marker-end="url(#ah)"/><circle cx="710" cy="100" r="9" fill="#1591DC"/><rect x="610" y="176" width="200" height="86" fill="#DEEBF7"/><text x="710" y="210" font-size="28" font-weight="700" text-anchor="middle" fill="#1591DC">Jazzy</text><text x="710" y="240" font-size="20" fill="#3F3F3F" text-anchor="middle">May 2024</text></g><g class="f"><path d="M980 100 V170" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><circle cx="980" cy="100" r="9" fill="#3F3F3F"/><rect x="880" y="176" width="200" height="86" fill="#F2F2F2"/><text x="980" y="210" font-size="28" font-weight="700" text-anchor="middle" fill="#000">Kilted</text><text x="980" y="240" font-size="20" fill="#3F3F3F" text-anchor="middle">May 2025</text></g></svg><div class="callout f">A new one every <b>May 23</b> (World Turtle Day), named in <b>alphabetical order</b>, with a turtle logo</div></div>
+  </div>
+  <div class="fn"><div>1. Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 2. “What is a ROS 2 distribution?”</div></div>
+  <aside class="notes">Think of Git. Rolling is the development branch where new features land daily. Once a year the developers freeze a snapshot, test it, and call it a distribution. Names go alphabetically: H, I, J, K. People shorten Jazzy Jalisco to ROS Jazzy. The turtle comes from the Logo programming language, 1967.</aside>
+</section>
+<section class="slide" data-time="41:00">
+  <h1>LTS: Long-Term Support</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span><b>Even-year</b> releases get <b>5 years</b> of support. Odd-year releases get only about <b>1.5 years</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px"><svg viewBox="0 0 1154 290" width="1154" height="290"><path d="M110 20 V250" stroke="#E6E6E6" stroke-width="2"/><text x="110" y="272" font-size="17" fill="#3F3F3F" text-anchor="middle">2022</text><path d="M240 20 V250" stroke="#E6E6E6" stroke-width="2"/><text x="240" y="272" font-size="17" fill="#3F3F3F" text-anchor="middle">2023</text><path d="M370 20 V250" stroke="#E6E6E6" stroke-width="2"/><text x="370" y="272" font-size="17" fill="#3F3F3F" text-anchor="middle">2024</text><path d="M500 20 V250" stroke="#E6E6E6" stroke-width="2"/><text x="500" y="272" font-size="17" fill="#3F3F3F" text-anchor="middle">2025</text><path d="M630 20 V250" stroke="#E6E6E6" stroke-width="2"/><text x="630" y="272" font-size="17" fill="#3F3F3F" text-anchor="middle">2026</text><path d="M760 20 V250" stroke="#E6E6E6" stroke-width="2"/><text x="760" y="272" font-size="17" fill="#3F3F3F" text-anchor="middle">2027</text><path d="M890 20 V250" stroke="#E6E6E6" stroke-width="2"/><text x="890" y="272" font-size="17" fill="#3F3F3F" text-anchor="middle">2028</text><path d="M1020 20 V250" stroke="#E6E6E6" stroke-width="2"/><text x="1020" y="272" font-size="17" fill="#3F3F3F" text-anchor="middle">2029</text><g class="f"><rect x="162" y="24" width="650" height="44" fill="#1E4E79"/><text x="487" y="53" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Humble · LTS: 5 years</text></g><g class="f"><rect x="292" y="80" width="195" height="44" fill="#BFBFBF"/><text x="390" y="109" font-size="20" font-weight="700" fill="#000" text-anchor="middle">Iron: ≈ 1.5 years</text></g><g class="f"><rect x="422" y="136" width="650" height="44" fill="#1591DC"/><text x="747" y="165" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Jazzy · LTS: 5 years</text></g><g class="f"><rect x="552" y="192" width="195" height="44" fill="#BFBFBF"/><text x="650" y="221" font-size="20" font-weight="700" fill="#000" text-anchor="middle">Kilted: ≈ 1.5 years</text></g></svg><div class="callout f"><b>EOL</b> (end of life) means no more updates. LTS gives you a <b>stable</b> base for learning and products.</div></div>
+  </div>
+  <div class="fn"><div>1. Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 2. “LTS and non-LTS distributions”. Non-LTS durations are approximate.</div></div>
+  <aside class="notes">LTS stands for long-term support. Humble 2022 to 2027, Jazzy 2024 to 2029. Odd-year releases such as Iron and Kilted are supported for about a year and a half. After end of life you can still use a distribution, but you get no more fixes. That is why companies and teachers choose LTS.</aside>
+</section>
+<section class="slide" data-time="44:00">
+  <h1>Which One Do We Use?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>We use <b>ROS 2 Jazzy</b> on <b>Ubuntu 24.04</b>. ROS 1 is covered as background.</span></div>
+  <div class="body ctr ">
+<div class="cols"><div class="col f"><div class="colhead">ROS 1</div><table class="rt" style="font-size:22px"><tr><th class="l">Name</th><td>Noetic Ninjemys</td></tr><tr><th class="l">Released</th><td>2020</td></tr><tr><th class="l">Ubuntu</th><td>20.04</td></tr><tr><th class="l">Support ends</th><td>2025</td></tr><tr><th class="l">Note</th><td>last ROS 1 distribution</td></tr></table></div><div class="col f"><div class="colhead">ROS 2</div><table class="rt blue" style="font-size:22px"><tr><th class="l">Name</th><td>Jazzy Jalisco</td></tr><tr><th class="l">Released</th><td>May 2024</td></tr><tr><th class="l">Ubuntu</th><td>24.04</td></tr><tr><th class="l">Support ends</th><td>2029</td></tr><tr><th class="l">Note</th><td>LTS, used in this course</td></tr></table></div></div><div class="callout f">Rule of thumb: the <b>latest LTS</b>, on the Ubuntu version it was built for</div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. Distribution timeline and migration notes.</div><div>2. Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 2. “How to choose a ROS distribution”.</div></div>
+  <aside class="notes">Noetic is the last ROS 1 release and its support ended in 2025, so no new ROS 1 distributions will appear. Everything we run in the lab is Jazzy on Ubuntu 24.04. Each ROS LTS pairs with one Ubuntu LTS. If your laptop has Windows, use a virtual machine or dual boot.</aside>
+</section>
+<section class="slide mcq" data-time="46:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q5</span>Why do we prefer an <b>LTS</b> distribution for learning?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>It has more turtles in its logo</span></div><div class="opt ok"><span class="k">B</span><span>It is supported for 5 years, so it stays stable</span></div><div class="opt"><span class="k">C</span><span>It is the only one that runs Python</span></div><div class="opt"><span class="k">D</span><span>It does not need Ubuntu</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>B.</b> Long support means a stable base. Your code and tutorials keep working.</div>
+  </div>
+  <aside class="notes">Answer is B. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+<section class="slide" data-time="48:00">
+  <h1>Summary</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Six terms to remember from <b>Lecture 1</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px"><table class="rt" style="font-size:20px"><tr><th>Term</th><th>In one line</th></tr><tr><th class="l">Middleware</th><td class="l">Software layer that handles finding, formatting and delivering data</td></tr><tr><th class="l">Peer-to-peer</th><td class="l">Programs exchange data directly, with nobody in the middle</td></tr><tr><th class="l">Discovery</th><td class="l">How programs learn who else exists</td></tr><tr><th class="l">ROS 1 master</th><td class="l">Directory started first; a single point of failure</td></tr><tr><th class="l">DDS</th><td class="l">Standard middleware under ROS 2; no master needed</td></tr><tr><th class="l">Distribution</th><td class="l">A frozen, tested ROS release; LTS means 5 years of support</td></tr></table><div class="callout soft">Next lecture: <b>the ROS graph, nodes and the parameter server</b></div></div>
+  </div>
+  
+  <aside class="notes">Quick recap: ask students to define each term in their own words before showing the line. Next lecture we open up a node and look at the ROS graph.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<script src="deck/vendor/katex/katex.min.js"></script>
+<script src="deck/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="deck/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ROS Lecture 0: Introduction to ROS</title>
+<link rel="stylesheet" href="deck/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="deck/deck.css">
+</head>
+<body>
+<!-- Controls: arrows or space = next; F = full screen; N = speaker notes; A = show all builds; 1-4 = pick an answer on quiz slides.
+     Open with ?all to show every build (use this to print to PDF). YouTube needs a local server: python3 -m http.server -->
+<!-- shared icons -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="arm" viewBox="0 0 100 100">
+      <rect x="18" y="84" width="46" height="10" rx="2" fill="currentColor"/>
+      <path d="M41 84 L41 60 L66 34" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="41" cy="60" r="7" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <circle cx="66" cy="34" r="6" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <path d="M66 34 L82 22 M76 14 L86 22 L80 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cam" viewBox="0 0 100 100">
+      <rect x="8" y="28" width="84" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="7"/>
+      <path d="M34 28 L40 16 L60 16 L66 28" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+      <circle cx="50" cy="57" r="16" fill="none" stroke="currentColor" stroke-width="7"/>
+    </symbol>
+    <symbol id="chip" viewBox="0 0 100 100">
+      <rect x="18" y="18" width="64" height="64" rx="6" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M32 8v10M50 8v10M68 8v10M32 82v10M50 82v10M68 82v10M8 32h10M8 50h10M8 68h10M82 32h10M82 50h10M82 68h10" stroke="currentColor" stroke-width="5"/>
+    </symbol>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3F3F3F"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1591DC"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D51C39"/></marker>
+  </defs>
+</svg>
+<div id="deck" data-footer="VNR VJIET  ·  Robot Operating System  ·  Lecture 0">
+
+<section class="slide title" data-time="0:00">
+  <div class="org">VNR Vignana Jyothi Institute of Engineering and Technology, Hyderabad</div>
+  <div class="ttl">Introduction to ROS:<br>What, Why and Where</div>
+  <div class="sub">Robot Operating System · Lecture 0 · Course Overview</div>
+  <div class="date">AY 2026</div>
+  <div class="who">B.Tech IV Semester · Course 25PC1RA203</div>
+  <svg class="hero" viewBox="0 0 330 470">
+    <g fill="#DEEBF7" stroke="#1E4E79" stroke-width="4"><circle cx="70" cy="80" r="34"/><circle cx="250" cy="130" r="34"/><circle cx="90" cy="240" r="34"/></g>
+    <path d="M100 90 L220 125 M80 112 L88 205 M120 235 L222 150" stroke="#4BB8FA" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" class="flowing" fill="none"/>
+    <use href="#arm" x="150" y="290" width="170" height="170" style="color:#1E4E79"/>
+  </svg>
+  <aside class="notes">Welcome to the course. Today is orientation: what ROS is, why it exists, the two versions, where it is used, and how the course is organised.</aside>
+</section>
+
+<section class="slide" data-time="2:00">
+  <h1>Lecture 0: The Big Picture</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Before any code, we answer five questions: <b>what</b> is ROS, <b>why</b> use it, <b>which</b> version, <b>where</b> it is used, and <b>how</b> this course works.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 300" width="1154" height="300"><g class="f"><circle cx="115" cy="150" r="30" fill="#1E4E79"/><text x="115" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">1</text><text x="115" y="222" font-size="21" font-weight="700" text-anchor="middle">What is ROS?</text><text x="115" y="248" font-size="16" fill="#3F3F3F" text-anchor="middle">definition and parts</text></g><g class="f"><path class="draw" pathLength="1" d="M146 150 L316 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="346" cy="150" r="30" fill="#3F3F3F"/><text x="346" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">2</text><text x="346" y="222" font-size="21" font-weight="700" text-anchor="middle">Why ROS?</text><text x="346" y="248" font-size="16" fill="#3F3F3F" text-anchor="middle">what it gives you</text></g><g class="f"><path class="draw" pathLength="1" d="M377 150 L547 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="577" cy="150" r="30" fill="#1591DC"/><text x="577" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">3</text><text x="577" y="222" font-size="21" font-weight="700" text-anchor="middle">ROS 1 and ROS 2</text><text x="577" y="248" font-size="16" fill="#3F3F3F" text-anchor="middle">history and differences</text></g><g class="f"><path class="draw" pathLength="1" d="M608 150 L778 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="808" cy="150" r="30" fill="#2E8B57"/><text x="808" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">4</text><text x="808" y="222" font-size="21" font-weight="700" text-anchor="middle">Real-world use</text><text x="808" y="248" font-size="16" fill="#3F3F3F" text-anchor="middle">where ROS runs today</text></g><g class="f"><path class="draw" pathLength="1" d="M839 150 L1009 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="1039" cy="150" r="30" fill="#D51C39"/><text x="1039" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">5</text><text x="1039" y="222" font-size="21" font-weight="700" text-anchor="middle">This course</text><text x="1039" y="248" font-size="16" fill="#3F3F3F" text-anchor="middle">units, outcomes, books</text></g></svg></div>
+  </div>
+  
+  <aside class="notes">This is the orientation lecture. No prerequisites beyond basic programming. By the end you should be able to explain to a friend what ROS is and why robot engineers use it.</aside>
+</section>
+
+<section class="slide" data-time="4:00">
+  <h1>The Problem</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Every robot needs the same <b>plumbing</b>. Without a shared framework, each team writes it again.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 270" width="1154" height="270"><g class="f"><text x="190" y="26" font-size="22" font-weight="700" text-anchor="middle">Team A</text><rect x="40" y="44" width="300" height="58" fill="#F2F2F2"/><text x="190.0" y="81.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Sensor drivers</text><rect x="40" y="114" width="300" height="58" fill="#F8CFD5"/><text x="190.0" y="151.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Messaging between programs</text><rect x="40" y="184" width="300" height="58" fill="#F2F2F2"/><text x="190.0" y="221.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Navigation</text></g><g class="f"><text x="560" y="26" font-size="22" font-weight="700" text-anchor="middle">Team B</text><rect x="410" y="44" width="300" height="58" fill="#F2F2F2"/><text x="560.0" y="81.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Sensor drivers</text><rect x="410" y="114" width="300" height="58" fill="#F8CFD5"/><text x="560.0" y="151.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Messaging between programs</text><rect x="410" y="184" width="300" height="58" fill="#F2F2F2"/><text x="560.0" y="221.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Navigation</text></g><g class="f"><text x="930" y="26" font-size="22" font-weight="700" text-anchor="middle">Team C</text><rect x="780" y="44" width="300" height="58" fill="#F2F2F2"/><text x="930.0" y="81.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Sensor drivers</text><rect x="780" y="114" width="300" height="58" fill="#F8CFD5"/><text x="930.0" y="151.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Messaging between programs</text><rect x="780" y="184" width="300" height="58" fill="#F2F2F2"/><text x="930.0" y="221.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Navigation</text></g></svg><div class="callout warn f">Same work, three times, and the three results <b class="red">cannot work together</b></div></div>
+  </div>
+  
+  <aside class="notes">Imagine three student teams building three different robots. All of them need drivers for their sensors, a way for programs to talk to each other, and navigation. Each team writes its own, in its own style. The code cannot be shared. That waste is what ROS was created to remove.</aside>
+</section>
+
+<section class="slide" data-time="6:00">
+  <h1>What Is ROS?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS is a <b>layer of tools and libraries</b> that sits between your robot program and the operating system.</span></div>
+  <div class="body ctr ">
+<div class="cols w40" style="column-gap:60px"><div class="col" style="justify-content:center;gap:18px">
+ <div class="defn f"><b>ROS</b> (Robot Operating System) is an open-source <b>software framework</b> for building robot applications.</div>
+ <div class="box f"><b class="red">Not</b> an operating system: it is installed <b>on</b> one</div></div>
+ <div class="col" style="justify-content:center"><svg viewBox="0 0 600 300" width="600" height="300"><g class="f"><rect x="20" y="2" width="560" height="86" fill="#DEEBF7"/><text x="300" y="42" font-size="28" font-weight="700" fill="#000" text-anchor="middle">Your robot application</text><text x="300" y="70" font-size="18" fill="#3F3F3F" text-anchor="middle">nodes you write</text></g><g class="f"><rect x="20" y="102" width="560" height="86" fill="#1591DC"/><text x="300" y="142" font-size="28" font-weight="700" fill="#fff" text-anchor="middle">ROS</text><text x="300" y="170" font-size="18" fill="#fff" text-anchor="middle">tools · libraries · conventions</text></g><g class="f"><rect x="20" y="202" width="560" height="86" fill="#BFBFBF"/><text x="300" y="242" font-size="28" font-weight="700" fill="#000" text-anchor="middle">Operating system</text><text x="300" y="270" font-size="18" fill="#3F3F3F" text-anchor="middle">Ubuntu · Windows · macOS</text></g></svg></div></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1.</div></div>
+  <aside class="notes">The name is misleading. ROS is not an operating system like Windows or Linux. It is software you install on an operating system, mostly Ubuntu. It gives you ready-made tools, libraries and conventions for robot programs.</aside>
+</section>
+
+<section class="slide" data-time="8:00">
+  <h1>The ROS Equation</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS is four things together: <b>plumbing</b>, <b>tools</b>, <b>capabilities</b> and a <b>community</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 280" width="1154" height="280"><g class="f"><rect x="5" y="50" width="240" height="130" fill="#DEEBF7"/><text x="125.0" y="123.0" font-size="30" font-weight="700" text-anchor="middle" fill="#000">Plumbing</text><text x="125" y="158" font-size="18" fill="#3F3F3F" text-anchor="middle">messaging between programs</text><text x="270" y="128" font-size="48" font-weight="700" fill="#1591DC" text-anchor="middle">+</text></g><g class="f"><rect x="295" y="50" width="240" height="130" fill="#DEEBF7"/><text x="415.0" y="123.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Tools</text><text x="415" y="158" font-size="18" fill="#3F3F3F" text-anchor="middle">RViz, rqt, command line</text><text x="560" y="128" font-size="48" font-weight="700" fill="#1591DC" text-anchor="middle">+</text></g><g class="f"><rect x="585" y="50" width="240" height="130" fill="#DEEBF7"/><text x="705.0" y="123.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Capabilities</text><text x="705" y="158" font-size="18" fill="#3F3F3F" text-anchor="middle">navigation, arms, vision</text><text x="850" y="128" font-size="48" font-weight="700" fill="#1591DC" text-anchor="middle">+</text></g><g class="f"><rect x="875" y="50" width="240" height="130" fill="#DEEBF7"/><text x="995.0" y="123.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Community</text><text x="995" y="158" font-size="18" fill="#3F3F3F" text-anchor="middle">packages, forums, ROSCon</text></g><g class="f"><text x="577" y="250" font-size="30" font-weight="700" fill="#1E4E79" text-anchor="middle">= ROS</text></g></svg></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. “ROS equation”, Figure 1.2, after Open Robotics.</div></div>
+  <aside class="notes">Plumbing is the communication between programs, which was Lecture 1 material. Tools are things like RViz for visualising data. Capabilities are ready-made solutions: Nav2 for navigation, MoveIt for arms, and perception libraries. And the community writes and maintains all of it. Together these make ROS.</aside>
+</section>
+
+<section class="slide mcq" data-time="11:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q1</span>Which statement about ROS is correct?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>ROS is an operating system that replaces Linux</span></div><div class="opt ok"><span class="k">B</span><span>ROS is a software framework that runs on an operating system</span></div><div class="opt"><span class="k">C</span><span>ROS is a type of robot</span></div><div class="opt"><span class="k">D</span><span>ROS is a programming language</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>B.</b> ROS is installed on an operating system and gives your robot programs tools and libraries.</div>
+  </div>
+  <aside class="notes">Answer is B. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="13:00">
+  <h1>Reuse, Do Not Rewrite</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS packages are <b>modular</b>, so you reuse other people’s work and only write what is new.</span></div>
+  <div class="body ctr ">
+<div class="cols"><div class="col f"><div class="colhead">Without ROS</div><svg viewBox="0 0 540 275" width="540" height="275"><rect x="10" y="10" width="250" height="54" fill="#F2F2F2"/><text x="135.0" y="45.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Drivers</text><rect x="10" y="76" width="250" height="54" fill="#F2F2F2"/><text x="135.0" y="111.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Navigation</text><rect x="10" y="142" width="250" height="54" fill="#F2F2F2"/><text x="135.0" y="177.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Perception</text><rect x="10" y="208" width="250" height="54" fill="#E6F4EC"/><text x="135.0" y="243.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Your idea</text><text x="290" y="130" font-size="19" fill="#D51C39" font-weight="700">write all four yourself</text></svg></div>
+<div class="col f"><div class="colhead">With ROS</div><svg viewBox="0 0 540 275" width="540" height="275"><rect x="10" y="10" width="250" height="54" fill="#DEEBF7"/><text x="135.0" y="45.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Drivers</text><rect x="10" y="76" width="250" height="54" fill="#DEEBF7"/><text x="135.0" y="111.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Navigation</text><rect x="10" y="142" width="250" height="54" fill="#DEEBF7"/><text x="135.0" y="177.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Perception</text><rect x="10" y="208" width="250" height="54" fill="#E6F4EC"/><text x="135.0" y="243.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Your idea</text><text x="275" y="136" font-size="19" fill="#1E4E79" font-weight="700">reuse three, write one</text></svg></div></div>
+<div class="callout f">Over <b>10,000</b> ready-made packages: you spend your time on <b>your idea</b></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. “Important features of ROS”.</div></div>
+  <aside class="notes">The book counts more than ten thousand packages contributed by Open Robotics and the community. Need a driver for a laser scanner or a path planner? Chances are a package exists. Your effort goes into the part that is unique to your robot.</aside>
+</section>
+
+<section class="slide" data-time="15:00">
+  <h1>Hardware Abstraction</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>standard interface</b> lets you swap a sensor and keep your program <b>unchanged</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 760 170" width="1000" height="224" style="align-self:center"><rect x="30" y="30" width="200" height="80" fill="#DEEBF7"/><text x="130.0" y="78.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Your program</text><rect x="330" y="20" width="60" height="100" fill="#1591DC"/><text x="360" y="75" font-size="15" fill="#fff" font-weight="700" text-anchor="middle" transform="rotate(-90 360 70)">STANDARD</text><path d="M232 70 H326" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><g><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.4;0.5;0.9;1" dur="6s" repeatCount="indefinite"/><rect x="490" y="30" width="230" height="80" fill="#F2F2F2"/><text x="605.0" y="68.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Camera model A</text><text x="605.0" y="92.0" font-size="16" text-anchor="middle" fill="#3F3F3F">driver A</text><path d="M392 70 H486" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/></g><g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.9;1" dur="6s" repeatCount="indefinite"/><rect x="490" y="30" width="230" height="80" fill="#E6F4EC"/><text x="605.0" y="68.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Camera model B</text><text x="605.0" y="92.0" font-size="16" text-anchor="middle" fill="#3F3F3F">driver B</text><path d="M392 70 H486" stroke="#2E8B57" stroke-width="3" marker-end="url(#ahb)"/></g><text x="130" y="150" font-size="16" fill="#3F3F3F" text-anchor="middle">never changes</text><text x="360" y="150" font-size="16" fill="#3F3F3F" text-anchor="middle">same interface</text><text x="605" y="150" font-size="16" fill="#3F3F3F" text-anchor="middle">swap the driver</text></svg><div class="callout f">Change the <b>driver</b>, not the robot software</div></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. “Hardware Abstraction”.</div></div>
+  <aside class="notes">Watch the animation: the camera model changes, the driver changes, but your program and the interface stay the same. A driver is a set of ROS programs that talks to a hardware device. Because every camera driver publishes the same standard data, replacing a camera is a small job.</aside>
+</section>
+
+<section class="slide" data-time="17:00">
+  <h1>Free, Open and Supported</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS is <b>free</b>, even for commercial use, and backed by a <b>large community</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols"><div class="col f" style="gap:16px"><div class="colhead">Open source</div>
+<div class="box">Free to download and study</div><div class="box">BSD 3-Clause licence: modify and sell your product</div><div class="box sm">Check each package’s own licence (Apache 2.0, MIT, LGPL)</div></div>
+<div class="col f" style="gap:16px"><div class="colhead">Community</div>
+<div class="box tint">Packages from developers worldwide</div><div class="box tint">Forums: ROS Discourse, Robotics Stack Exchange</div><div class="box tint">ROSCon: the yearly meeting</div></div></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. “Open-Source License” and “Community and Ecosystem”.</div></div>
+  <aside class="notes">Most of ROS uses the BSD 3-clause licence, so a company can build and sell a product on it. When you get stuck, the forums have answers. This community is the main reason ROS became the standard.</aside>
+</section>
+
+<section class="slide mcq" data-time="19:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q2</span>A team swaps its camera for a newer model. Thanks to hardware abstraction, what must change?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>The whole robot software</span></div><div class="opt ok"><span class="k">B</span><span>Only the camera driver</span></div><div class="opt"><span class="k">C</span><span>The operating system</span></div><div class="opt"><span class="k">D</span><span>Nothing can ever change</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>B.</b> The program talks to a standard interface, so only the driver for the new camera changes.</div>
+  </div>
+  <aside class="notes">Answer is B. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="22:00">
+  <h1>A Short History</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS began in a <b>university lab in 2007</b>. ROS 2 started in <b>2017</b> as a separate project.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 280" width="1154" height="280"><path d="M20 120 H1134" stroke="#D9D9D9" stroke-width="8" stroke-linecap="round"/><g class="f"><text x="100" y="80" font-size="26" font-weight="700" text-anchor="middle" fill="#3F3F3F">2007</text><circle cx="100" cy="120" r="14" fill="#7F7F7F"/><text x="100" y="170" font-size="18" fill="#3F3F3F" text-anchor="middle">Started at Stanford</text><text x="100" y="194" font-size="18" fill="#3F3F3F" text-anchor="middle">AI Lab</text></g><g class="f"><text x="290" y="80" font-size="26" font-weight="700" text-anchor="middle" fill="#3F3F3F">2010</text><circle cx="290" cy="120" r="14" fill="#7F7F7F"/><text x="290" y="170" font-size="18" fill="#3F3F3F" text-anchor="middle">Box Turtle: first</text><text x="290" y="194" font-size="18" fill="#3F3F3F" text-anchor="middle">official ROS 1</text></g><g class="f"><text x="480" y="80" font-size="26" font-weight="700" text-anchor="middle" fill="#3F3F3F">2014</text><circle cx="480" cy="120" r="14" fill="#7F7F7F"/><text x="480" y="170" font-size="18" fill="#3F3F3F" text-anchor="middle">Open Robotics</text><text x="480" y="194" font-size="18" fill="#3F3F3F" text-anchor="middle">maintains ROS</text></g><g class="f"><text x="670" y="80" font-size="26" font-weight="700" text-anchor="middle" fill="#1591DC">2017</text><circle cx="670" cy="120" r="14" fill="#1591DC"/><text x="670" y="170" font-size="18" fill="#3F3F3F" text-anchor="middle">First ROS 2:</text><text x="670" y="194" font-size="18" fill="#3F3F3F" text-anchor="middle">Ardent Apalone</text></g><g class="f"><text x="860" y="80" font-size="26" font-weight="700" text-anchor="middle" fill="#3F3F3F">2020</text><circle cx="860" cy="120" r="14" fill="#7F7F7F"/><text x="860" y="170" font-size="18" fill="#3F3F3F" text-anchor="middle">Noetic: last</text><text x="860" y="194" font-size="18" fill="#3F3F3F" text-anchor="middle">ROS 1</text></g><g class="f"><text x="1050" y="80" font-size="26" font-weight="700" text-anchor="middle" fill="#1591DC">2024</text><circle cx="1050" cy="120" r="14" fill="#1591DC"/><text x="1050" y="170" font-size="18" fill="#3F3F3F" text-anchor="middle">Jazzy Jalisco: ROS</text><text x="1050" y="194" font-size="18" fill="#3F3F3F" text-anchor="middle">2 LTS</text></g><g class="f"><rect x="20" y="226" width="570" height="10" fill="#BFBFBF"/><text x="305" y="262" font-size="18" fill="#3F3F3F" text-anchor="middle" font-weight="700">ROS 1 era</text><rect x="620" y="226" width="514" height="10" fill="#1591DC"/><text x="877" y="262" font-size="18" fill="#1591DC" text-anchor="middle" font-weight="700">ROS 2 era</text></g></svg></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. “ROS development timeline”.</div></div>
+  <aside class="notes">ROS started at the Stanford AI Lab, then Willow Garage grew it. The first official release was Box Turtle in 2010. From Indigo in 2014 the Open Source Robotics Foundation, now Open Robotics, took over. ROS 2 is a separate project that began releasing in 2017. Noetic, in 2020, is the final ROS 1 distribution. Today we use Jazzy.</aside>
+</section>
+
+<section class="slide" data-time="24:00">
+  <h1>Why ROS 2?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS 2 was built to <b>fix the limits</b> of ROS 1, not to replace its ideas.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><div class="rows"  style="font-size:22px"><div class="colhead">ROS 1 limit</div><div></div><div class="colhead">ROS 2 answer</div><div class="i f">One master: a single point of failure</div><div class="a f"></div><div class="s f" style="background:#DEEBF7">No master: nodes discover each other (DDS)</div><div class="i f">Mainly Linux</div><div class="a f"></div><div class="s f" style="background:#DEEBF7">Linux, Windows and macOS</div><div class="i f">Designed for research</div><div class="a f"></div><div class="s f" style="background:#DEEBF7">Designed for products too</div><div class="i f">No built-in security</div><div class="a f"></div><div class="s f" style="background:#DEEBF7">Security through DDS</div></div></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. “Comparing ROS 1 and ROS 2 architecture” and “Why should you migrate”.</div></div>
+  <aside class="notes">Lecture 1 explains the master and DDS in detail. For today, just note the four limits on the left and the four answers on the right. The concepts you know from ROS 1, nodes, topics and services, remain in ROS 2. The changes are mostly in the plumbing and the API.</aside>
+</section>
+
+<section class="slide" data-time="26:00">
+  <h1>ROS 1 and ROS 2 at a Glance</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Same ideas, different <b>plumbing</b>. This course teaches <b>ROS 2</b> and covers ROS 1 as background.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><table class="rt" style="font-size:21px;width:100%"><tr><th></th><th>ROS 1</th><th>ROS 2</th></tr><tr><th class="l">First release</th><td>2010 (Box Turtle)</td><td style="background:#DEEBF7">2017 (Ardent Apalone)</td></tr><tr><th class="l">Latest distribution</th><td>Noetic, support ended 2025</td><td style="background:#DEEBF7">Jazzy, LTS to 2029</td></tr><tr><th class="l">Plumbing</th><td>TCPROS with a master</td><td style="background:#DEEBF7">DDS, no master</td></tr><tr><th class="l">Platforms</th><td>Mainly Linux</td><td style="background:#DEEBF7">Linux, Windows, macOS</td></tr><tr><th class="l">Aimed at</th><td>Research</td><td style="background:#DEEBF7">Research and products</td></tr></table></div>
+  </div>
+  <div class="fn"><div>1. Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 1. Table 1.1 and timeline.</div></div>
+  <aside class="notes">A summary table. In class we focus on ROS 2. Your notes also cover ROS 1 topics, because exam questions can ask about them. Support for Noetic ended in 2025, so no new ROS 1 distribution will appear.</aside>
+</section>
+
+<section class="slide mcq" data-time="28:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q3</span>Which is a reason ROS 2 was created?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>ROS 1 had no nodes</span></div><div class="opt ok"><span class="k">B</span><span>ROS 1 depends on a single master and mainly runs on Linux</span></div><div class="opt"><span class="k">C</span><span>ROS 1 cannot send messages</span></div><div class="opt"><span class="k">D</span><span>ROS 1 only works with one camera</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>B.</b> The master is a single point of failure, and ROS 1 was mainly for Linux and research.</div>
+  </div>
+  <aside class="notes">Answer is B. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="30:00">
+  <h1>ROS in the Real World</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS 2 runs <b>real products</b>, from warehouse robots to space missions.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px"><div class="f" style="border:1.5px solid #3F3F3F;padding:14px 16px;display:flex;gap:16px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" style="flex:none"><rect x="8" y="22" width="22" height="22" fill="#1E4E79"/><rect x="34" y="22" width="22" height="22" fill="#1591DC"/><rect x="21" y="0" width="22" height="22" fill="#4BB8FA"/><circle cx="16" cy="54" r="6" fill="#3F3F3F"/><circle cx="48" cy="54" r="6" fill="#3F3F3F"/></svg><div><div style="font-size:24px;font-weight:700">Warehouses</div><div style="font-size:17px;line-height:22px;color:#3F3F3F;margin-top:4px">OTTO Motors runs fleets of 100+ ROS 2 robots</div></div></div><div class="f" style="border:1.5px solid #3F3F3F;padding:14px 16px;display:flex;gap:16px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" style="flex:none"><circle cx="32" cy="32" r="16" fill="#1E4E79"/><ellipse cx="32" cy="32" rx="30" ry="9" fill="none" stroke="#1591DC" stroke-width="4" transform="rotate(-25 32 32)"/></svg><div><div style="font-size:24px;font-weight:700">Space</div><div style="font-size:17px;line-height:22px;color:#3F3F3F;margin-top:4px">NASA chose ROS 2 for the VIPER lunar rover (reported)</div></div></div><div class="f" style="border:1.5px solid #3F3F3F;padding:14px 16px;display:flex;gap:16px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" style="flex:none"><path d="M32 60 V24" stroke="#2E8B57" stroke-width="5"/><path d="M32 40 C14 40 12 22 12 22 C30 22 32 40 32 40 Z M32 30 C50 30 52 12 52 12 C34 12 32 30 32 30 Z" fill="#2E8B57"/></svg><div><div style="font-size:24px;font-weight:700">Agriculture</div><div style="font-size:17px;line-height:22px;color:#3F3F3F;margin-top:4px">Listed ROS 2 adopter domain</div></div></div><div class="f" style="border:1.5px solid #3F3F3F;padding:14px 16px;display:flex;gap:16px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" style="flex:none"><path d="M24 6 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z" fill="#D51C39"/></svg><div><div style="font-size:24px;font-weight:700">Healthcare</div><div style="font-size:17px;line-height:22px;color:#3F3F3F;margin-top:4px">Robots in hospitals and care</div></div></div><div class="f" style="border:1.5px solid #3F3F3F;padding:14px 16px;display:flex;gap:16px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" style="flex:none"><rect x="4" y="26" width="56" height="22" rx="6" fill="#1E4E79"/><path d="M14 26 L22 12 H42 L50 26" fill="#1591DC"/><circle cx="18" cy="50" r="7" fill="#3F3F3F"/><circle cx="46" cy="50" r="7" fill="#3F3F3F"/></svg><div><div style="font-size:24px;font-weight:700">Vehicles</div><div style="font-size:17px;line-height:22px;color:#3F3F3F;margin-top:4px">Autonomous driving and drones</div></div></div><div class="f" style="border:1.5px solid #3F3F3F;padding:14px 16px;display:flex;gap:16px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" style="flex:none"><path d="M24 6 h16 v18 l16 30 a4 4 0 0 1 -4 6 h-40 a4 4 0 0 1 -4 -6 l16 -30 z" fill="#7F7F7F"/><path d="M18 44 h28 l8 14 h-44 z" fill="#4BB8FA"/></svg><div><div style="font-size:24px;font-weight:700">Education and research</div><div style="font-size:17px;line-height:22px;color:#3F3F3F;margin-top:4px">ROS 1 is widely used in labs</div></div></div></div></div>
+  </div>
+  <div class="fn"><div>1. Macenski et al., “Robot Operating System 2: Design, architecture, and uses in the wild”, Science Robotics, 2022 (arXiv:2211.07752).</div><div>2. Open Robotics, “ROS 2 Adopters”, docs.ros.org (community-maintained, self-reported).</div></div>
+  <aside class="notes">These are the areas ROS 2 is used in. The warehouse and space examples are reported in the Science Robotics paper by the ROS 2 developers. [Check the NASA VIPER claim against a NASA source before quoting it as fact; it comes from a secondary summary.] The textbook lists automation, healthcare and autonomous vehicles as typical ROS 2 use cases. Ask students which robots they have seen in their daily lives.</aside>
+</section>
+
+<section class="slide" data-time="33:00">
+  <h1>Course Map</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Five units take you from the <b>ROS graph</b> to a <b>simulated robot</b>, in 30 lectures.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 335" width="1154" height="335"><g class="f"><rect x="10" y="180" width="212" height="150" fill="#1E4E79"/><text x="116" y="216" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Unit I</text><text x="116" y="246" font-size="16" fill="#fff" text-anchor="middle">Architecture and</text><text x="116" y="268" font-size="16" fill="#fff" text-anchor="middle">ecosystem</text><text x="116" y="316" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">5 lectures</text></g><g class="f"><rect x="238" y="142" width="212" height="188" fill="#3F3F3F"/><text x="344" y="178" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Unit II</text><text x="344" y="208" font-size="16" fill="#fff" text-anchor="middle">Topics, services,</text><text x="344" y="230" font-size="16" fill="#fff" text-anchor="middle">messages</text><text x="344" y="316" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">6 lectures</text></g><g class="f"><rect x="466" y="104" width="212" height="226" fill="#1591DC"/><text x="572" y="140" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Unit III</text><text x="572" y="170" font-size="16" fill="#fff" text-anchor="middle">Actions, launch,</text><text x="572" y="192" font-size="16" fill="#fff" text-anchor="middle">parameters</text><text x="572" y="316" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">6 lectures</text></g><g class="f"><rect x="694" y="66" width="212" height="264" fill="#2E8B57"/><text x="800" y="102" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Unit IV</text><text x="800" y="132" font-size="16" fill="#fff" text-anchor="middle">URDF, TF, RViz</text><text x="800" y="316" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">6 lectures</text></g><g class="f"><rect x="922" y="28" width="212" height="302" fill="#D51C39"/><text x="1028" y="64" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Unit V</text><text x="1028" y="94" font-size="16" fill="#fff" text-anchor="middle">Bags, tools, Gazebo,</text><text x="1028" y="116" font-size="16" fill="#fff" text-anchor="middle">Nav2</text><text x="1028" y="316" font-size="18" fill="#fff" font-weight="700" text-anchor="middle">7 lectures</text></g></svg></div>
+  </div>
+  <div class="fn"><div>1. Course syllabus 25PC1RA203, Robot Operating System (L = 2, credits = 2).</div></div>
+  <aside class="notes">Unit I: architecture, build system and workspaces. Unit II: topics and services with messages. Unit III: actions, launch files and parameters. Unit IV: describe the robot with URDF, transforms with TF, and visualise in RViz. Unit V: record data with bags, debug with rqt, simulate in Gazebo and navigate with Nav2. Each unit builds on the one before.</aside>
+</section>
+
+<section class="slide" data-time="35:00">
+  <h1>What You Will Be Able to Do</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Five <b>outcomes</b>, one per unit. Every lecture works towards one of them.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><table class="rt" style="font-size:22px"><tr><th>#</th><th>After this course you can</th></tr><tr><th>1</th><td class="l">Explain the role of the ROS master, nodes and file system</td></tr><tr><th>2</th><td class="l">Write nodes that talk through topics and services</td></tr><tr><th>3</th><td class="l">Decide when to use actions instead of services</td></tr><tr><th>4</th><td class="l">Build a robot model (URDF) and view its frames with TF</td></tr><tr><th>5</th><td class="l">Debug and check a robot with rviz, rqt and rosbag</td></tr></table></div>
+  </div>
+  <div class="fn"><div>1. Course outcomes CO-1 to CO-5, shortened. The unit pairing is inferred from the wording.</div></div>
+  <aside class="notes">These are the five course outcomes in simpler words. The numbering follows the units. If you can do these five things, you have met the course goals.</aside>
+</section>
+
+<section class="slide" data-time="37:00">
+  <h1>Books, Tools and Marks</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>One textbook, one reference, and <b>Ubuntu 24.04 with ROS 2 Jazzy</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols"><div class="col f" style="gap:12px"><div class="colhead">Learn from</div>
+<div class="box left tint"><b>Textbook:</b> Renard, <i>ROS 2 from Scratch</i> (Packt, 2024)</div>
+<div class="box left"><b>Reference:</b> Joseph and Cacace, <i>Mastering ROS 2</i> (Packt, 2025)</div>
+<div class="box left"><b>Online:</b> ROS 2 Jazzy documentation</div></div>
+<div class="col f" style="gap:12px"><div class="colhead">You will need</div>
+<div class="box left tint"><b>Ubuntu 24.04</b> (dual boot or virtual machine)</div>
+<div class="box left"><b>ROS 2 Jazzy</b></div>
+<div class="box left"><b>Marks:</b> SE 30, CA 5, ELA 5, SEE 60 (total 100)</div></div></div>
+  </div>
+  <div class="fn"><div>1. Course syllabus 25PC1RA203. Marks split as listed in the syllabus.</div></div>
+  <aside class="notes">Install Ubuntu 24.04 before Lecture 2, natively or in a virtual machine. We install ROS 2 Jazzy in the lab. Marks are as listed in the syllabus.</aside>
+</section>
+
+<section class="slide mcq" data-time="39:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q4</span>In which unit will you model a robot with <b>URDF</b>?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>Unit I</span></div><div class="opt"><span class="k">B</span><span>Unit II</span></div><div class="opt"><span class="k">C</span><span>Unit III</span></div><div class="opt ok"><span class="k">D</span><span>Unit IV</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>D.</b> Unit IV covers URDF, Xacro, TF and RViz.</div>
+  </div>
+  <aside class="notes">Answer is D, Unit IV. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="41:00">
+  <h1>Summary</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Six things to remember from <b>Lecture 0</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><table class="rt" style="font-size:20px"><tr><th>Topic</th><th>In one line</th></tr><tr><th class="l">ROS</th><td class="l">Open-source framework of tools and libraries for robot software</td></tr><tr><th class="l">Why ROS</th><td class="l">Reuse, hardware abstraction, open licence, community</td></tr><tr><th class="l">ROS 1</th><td class="l">Started 2007; last distribution Noetic</td></tr><tr><th class="l">ROS 2</th><td class="l">Started 2017; no master, cross-platform; we use Jazzy</td></tr><tr><th class="l">Use cases</th><td class="l">Warehouses, space, agriculture, healthcare, vehicles</td></tr><tr><th class="l">This course</th><td class="l">5 units, 30 lectures, 5 outcomes</td></tr></table><div class="callout soft">Next lecture: <b>middleware, the ROS master and ROS distributions</b></div></div>
+  </div>
+  
+  <aside class="notes">Ask students to explain each row in their own words. Next lecture we build up the idea of middleware from scratch.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<script src="deck/vendor/katex/katex.min.js"></script>
+<script src="deck/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="deck/deck.js"></script>
+</body>
+</html>
