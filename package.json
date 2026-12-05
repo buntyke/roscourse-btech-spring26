@@ -1,0 +1,29 @@
+{
+  "name": "ros-course-vnrvjiet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-slides.mjs",
+    "predev": "node scripts/sync-slides.mjs --if-present",
+    "prebuild": "node scripts/sync-slides.mjs --if-present",
+    "dev": "vite dev --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "pdf": "node scripts/make-pdfs.mjs"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.60.2",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
