@@ -1,0 +1,288 @@
+[
+ {
+  "id": "Unit I",
+  "title": "ROS Architecture & Ecosystem",
+  "topics": [
+   {
+    "name": "Introduction to Middleware",
+    "new": false
+   },
+   {
+    "name": "The ROS Graph",
+    "new": false
+   },
+   {
+    "name": "The Master Node",
+    "new": false
+   },
+   {
+    "name": "Nodes",
+    "new": false
+   },
+   {
+    "name": "Peer-to-Peer Communication",
+    "new": false
+   },
+   {
+    "name": "Parameter Server",
+    "new": false
+   },
+   {
+    "name": "ROS File system",
+    "new": false
+   },
+   {
+    "name": "Packages",
+    "new": false
+   },
+   {
+    "name": "Stacks",
+    "new": false
+   },
+   {
+    "name": "CMakeLists.txt",
+    "new": false
+   },
+   {
+    "name": "package.xml",
+    "new": false
+   },
+   {
+    "name": "The Catkin Build System",
+    "new": false
+   },
+   {
+    "name": "The Colcon Build Tool and Ament Build System",
+    "new": true
+   },
+   {
+    "name": "Workspaces",
+    "new": false
+   },
+   {
+    "name": "Environment Variables",
+    "new": false
+   },
+   {
+    "name": "ROS Distributions",
+    "new": false
+   }
+  ]
+ },
+ {
+  "id": "Unit II",
+  "title": "Synchronous & Asynchronous Communication",
+  "topics": [
+   {
+    "name": "Publish-Subscribe Model",
+    "new": false
+   },
+   {
+    "name": "Topics",
+    "new": false
+   },
+   {
+    "name": "Message Types (.msg)",
+    "new": false
+   },
+   {
+    "name": "Standard Messages",
+    "new": false
+   },
+   {
+    "name": "Custom Message Generation",
+    "new": false
+   },
+   {
+    "name": "Subscribers",
+    "new": false
+   },
+   {
+    "name": "Publishers",
+    "new": false
+   },
+   {
+    "name": "Quality of Service (QoS) Policies",
+    "new": true
+   },
+   {
+    "name": "Service-Client Model",
+    "new": false
+   },
+   {
+    "name": "Services (.srv)",
+    "new": false
+   },
+   {
+    "name": "Request-Response",
+    "new": false
+   },
+   {
+    "name": "Custom Service Generation",
+    "new": false
+   },
+   {
+    "name": "Command Line Tools (rostopic, rosservice)",
+    "new": false
+   }
+  ]
+ },
+ {
+  "id": "Unit III",
+  "title": "Advanced Communication & Coordination",
+  "topics": [
+   {
+    "name": "Action Lib Architecture",
+    "new": false
+   },
+   {
+    "name": "Goal-Feedback-Result",
+    "new": false
+   },
+   {
+    "name": "Action Definition Files (.action)",
+    "new": false
+   },
+   {
+    "name": "Action Servers",
+    "new": false
+   },
+   {
+    "name": "Action Clients",
+    "new": false
+   },
+   {
+    "name": "Launch Files",
+    "new": false
+   },
+   {
+    "name": "XML Syntax for Launch",
+    "new": false
+   },
+   {
+    "name": "Remapping Names",
+    "new": false
+   },
+   {
+    "name": "Namespaces",
+    "new": false
+   },
+   {
+    "name": "Grouping Nodes",
+    "new": false
+   },
+   {
+    "name": "Introduction to rosparam",
+    "new": false
+   },
+   {
+    "name": "Dynamic Reconfigure",
+    "new": false
+   }
+  ]
+ },
+ {
+  "id": "Unit IV",
+  "title": "Transforms, Modelling & Visualization",
+  "topics": [
+   {
+    "name": "Unified Robot Description Format (URDF)",
+    "new": false
+   },
+   {
+    "name": "XML Macros (Xacro)",
+    "new": false
+   },
+   {
+    "name": "Links",
+    "new": false
+   },
+   {
+    "name": "Joints",
+    "new": false
+   },
+   {
+    "name": "Visual vs Collision Geometry",
+    "new": false
+   },
+   {
+    "name": "The TF2 Library",
+    "new": false
+   },
+   {
+    "name": "Coordinate Frames",
+    "new": false
+   },
+   {
+    "name": "The TF Tree",
+    "new": false
+   },
+   {
+    "name": "Static Transform Publisher",
+    "new": false
+   },
+   {
+    "name": "Broadcasting and Listening to Transforms",
+    "new": false
+   },
+   {
+    "name": "RViz Visualization",
+    "new": false
+   },
+   {
+    "name": "Markers",
+    "new": false
+   }
+  ]
+ },
+ {
+  "id": "Unit V",
+  "title": "System Integration & Tools",
+  "topics": [
+   {
+    "name": "ROS Bags (Recording and Playback)",
+    "new": false
+   },
+   {
+    "name": "Filtering Bag files",
+    "new": false
+   },
+   {
+    "name": "Debugging Tools",
+    "new": false
+   },
+   {
+    "name": "RQT Graph",
+    "new": false
+   },
+   {
+    "name": "RQT Plot",
+    "new": false
+   },
+   {
+    "name": "RQT Console",
+    "new": false
+   },
+   {
+    "name": "Logging Levels (INFO, WARN, ERROR)",
+    "new": false
+   },
+   {
+    "name": "Introduction to Gazebo Simulation Interface",
+    "new": false
+   },
+   {
+    "name": "Sensor Plugins",
+    "new": false
+   },
+   {
+    "name": "Configuration of Navigation Stack (cost maps and move base integration overview)",
+    "new": false
+   },
+   {
+    "name": "Nav2 Navigation Stack (Planner, Controller and Behavior Tree Servers)",
+    "new": true
+   }
+  ]
+ }
+]

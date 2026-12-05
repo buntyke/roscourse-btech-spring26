@@ -1,0 +1,954 @@
+{
+ "units": [
+  {
+   "id": "Unit I",
+   "title": "ROS Architecture & Ecosystem",
+   "count": 5
+  },
+  {
+   "id": "Unit II",
+   "title": "Synchronous & Asynchronous Communication",
+   "count": 6
+  },
+  {
+   "id": "Unit III",
+   "title": "Advanced Communication & Coordination",
+   "count": 6
+  },
+  {
+   "id": "Unit IV",
+   "title": "Transforms, Modelling & Visualization",
+   "count": 6
+  },
+  {
+   "id": "Unit V",
+   "title": "System Integration & Tools",
+   "count": 7
+  }
+ ],
+ "lectures": [
+  {
+   "n": 0,
+   "unit": "Intro",
+   "topics": [
+    {
+     "name": "What is ROS and why use it",
+     "new": false
+    },
+    {
+     "name": "ROS 1 and ROS 2 at a glance",
+     "new": false
+    },
+    {
+     "name": "Real-world use cases",
+     "new": false
+    },
+    {
+     "name": "Course overview",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "M",
+     "text": "Ch 1 · PDF pp 36–44"
+    }
+   ],
+   "co": null,
+   "note": "Orientation lecture, outside the 30-lecture plan",
+   "slides": "slides/L00.html"
+  },
+  {
+   "n": 1,
+   "unit": "Unit I",
+   "topics": [
+    {
+     "name": "ROS Distributions",
+     "new": false
+    },
+    {
+     "name": "Introduction to Middleware",
+     "new": false
+    },
+    {
+     "name": "The Master Node",
+     "new": false
+    },
+    {
+     "name": "Peer-to-Peer Communication",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 2 · PDF pp 37–39"
+    },
+    {
+     "kind": "book",
+     "src": "M",
+     "text": "Ch 1 · PDF pp 40–57"
+    },
+    {
+     "kind": "ros1",
+     "text": "Master",
+     "url": "https://wiki.ros.org/Master"
+    }
+   ],
+   "co": "CO-1",
+   "note": null,
+   "slides": "slides/L01.html"
+  },
+  {
+   "n": 2,
+   "unit": "Unit I",
+   "topics": [
+    {
+     "name": "The ROS Graph",
+     "new": false
+    },
+    {
+     "name": "Nodes",
+     "new": false
+    },
+    {
+     "name": "Parameter Server",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 3 · PDF pp 57–61"
+    },
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 8 · PDF pp 213–222"
+    },
+    {
+     "kind": "ros1",
+     "text": "Parameter Server",
+     "url": "https://wiki.ros.org/Parameter%20Server"
+    }
+   ],
+   "co": "CO-1",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 3,
+   "unit": "Unit I",
+   "topics": [
+    {
+     "name": "ROS File system",
+     "new": false
+    },
+    {
+     "name": "Packages",
+     "new": false
+    },
+    {
+     "name": "Stacks",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 4 · PDF pp 86–88"
+    },
+    {
+     "kind": "ros1",
+     "text": "Stacks",
+     "url": "https://wiki.ros.org/Stacks"
+    },
+    {
+     "kind": "ros1",
+     "text": "catkin conceptual overview",
+     "url": "https://wiki.ros.org/catkin/conceptual_overview"
+    }
+   ],
+   "co": "CO-1",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 4,
+   "unit": "Unit I",
+   "topics": [
+    {
+     "name": "CMakeLists.txt",
+     "new": false
+    },
+    {
+     "name": "package.xml",
+     "new": false
+    },
+    {
+     "name": "The Catkin Build System",
+     "new": false
+    },
+    {
+     "name": "The Colcon Build Tool and Ament Build System",
+     "new": true
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 4 · PDF pp 83–85, 87–89"
+    },
+    {
+     "kind": "ros1",
+     "text": "catkin/CMakeLists.txt",
+     "url": "https://wiki.ros.org/catkin/CMakeLists.txt"
+    },
+    {
+     "kind": "ros1",
+     "text": "catkin/package.xml",
+     "url": "https://wiki.ros.org/catkin/package.xml"
+    },
+    {
+     "kind": "ros1",
+     "text": "catkin conceptual overview",
+     "url": "https://wiki.ros.org/catkin/conceptual_overview"
+    }
+   ],
+   "co": "CO-1",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 5,
+   "unit": "Unit I",
+   "topics": [
+    {
+     "name": "Workspaces",
+     "new": false
+    },
+    {
+     "name": "Environment Variables",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 4 · PDF pp 83–85"
+    },
+    {
+     "kind": "book",
+     "src": "M",
+     "text": "Ch 3 · PDF pp 144–145"
+    }
+   ],
+   "co": "CO-1",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 6,
+   "unit": "Unit II",
+   "topics": [
+    {
+     "name": "Publish-Subscribe Model",
+     "new": false
+    },
+    {
+     "name": "Topics",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 5 · PDF pp 109–112"
+    }
+   ],
+   "co": "CO-2",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 7,
+   "unit": "Unit II",
+   "topics": [
+    {
+     "name": "Message Types (.msg)",
+     "new": false
+    },
+    {
+     "name": "Standard Messages",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 5 · PDF pp 133–134"
+    }
+   ],
+   "co": "CO-2",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 8,
+   "unit": "Unit II",
+   "topics": [
+    {
+     "name": "Publishers",
+     "new": false
+    },
+    {
+     "name": "Subscribers",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 5 · PDF pp 113–126"
+    }
+   ],
+   "co": "CO-2",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 9,
+   "unit": "Unit II",
+   "topics": [
+    {
+     "name": "Custom Message Generation",
+     "new": false
+    },
+    {
+     "name": "Quality of Service (QoS) Policies",
+     "new": true
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 5 · PDF pp 135–139"
+    },
+    {
+     "kind": "book",
+     "src": "M",
+     "text": "Ch 3 · PDF pp 120–122"
+    }
+   ],
+   "co": "CO-2",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 10,
+   "unit": "Unit II",
+   "topics": [
+    {
+     "name": "Service-Client Model",
+     "new": false
+    },
+    {
+     "name": "Services (.srv)",
+     "new": false
+    },
+    {
+     "name": "Custom Service Generation",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 6 · PDF pp 145–152"
+    }
+   ],
+   "co": "CO-2",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 11,
+   "unit": "Unit II",
+   "topics": [
+    {
+     "name": "Request-Response",
+     "new": false
+    },
+    {
+     "name": "Command Line Tools (rostopic, rosservice)",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 6 · PDF pp 153–163"
+    },
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 5 · PDF pp 128–130; Ch 6 · PDF pp 164–166"
+    },
+    {
+     "kind": "ros1",
+     "text": "rostopic",
+     "url": "https://wiki.ros.org/rostopic"
+    },
+    {
+     "kind": "ros1",
+     "text": "rosservice",
+     "url": "https://wiki.ros.org/rosservice"
+    }
+   ],
+   "co": "CO-2",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 12,
+   "unit": "Unit III",
+   "topics": [
+    {
+     "name": "Action Lib Architecture",
+     "new": false
+    },
+    {
+     "name": "Goal-Feedback-Result",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 7 · PDF pp 177–181"
+    },
+    {
+     "kind": "ros1",
+     "text": "actionlib",
+     "url": "https://wiki.ros.org/actionlib"
+    }
+   ],
+   "co": "CO-3",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 13,
+   "unit": "Unit III",
+   "topics": [
+    {
+     "name": "Action Definition Files (.action)",
+     "new": false
+    },
+    {
+     "name": "Action Servers",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 7 · PDF pp 182–192"
+    }
+   ],
+   "co": "CO-3",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 14,
+   "unit": "Unit III",
+   "topics": [
+    {
+     "name": "Action Clients",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 7 · PDF pp 193–205"
+    }
+   ],
+   "co": "CO-3",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 15,
+   "unit": "Unit III",
+   "topics": [
+    {
+     "name": "Introduction to rosparam",
+     "new": false
+    },
+    {
+     "name": "Dynamic Reconfigure",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 8 · PDF pp 215–229"
+    },
+    {
+     "kind": "ros1",
+     "text": "rosparam",
+     "url": "https://wiki.ros.org/rosparam"
+    },
+    {
+     "kind": "ros1",
+     "text": "dynamic_reconfigure",
+     "url": "https://wiki.ros.org/dynamic_reconfigure"
+    }
+   ],
+   "co": null,
+   "note": "Objective 5",
+   "slides": null
+  },
+  {
+   "n": 16,
+   "unit": "Unit III",
+   "topics": [
+    {
+     "name": "Launch Files",
+     "new": false
+    },
+    {
+     "name": "XML Syntax for Launch",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 9 · PDF pp 235–243"
+    }
+   ],
+   "co": null,
+   "note": "Objective 5",
+   "slides": null
+  },
+  {
+   "n": 17,
+   "unit": "Unit III",
+   "topics": [
+    {
+     "name": "Remapping Names",
+     "new": false
+    },
+    {
+     "name": "Namespaces",
+     "new": false
+    },
+    {
+     "name": "Grouping Nodes",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 9 · PDF pp 245–252"
+    },
+    {
+     "kind": "web",
+     "text": "Using XML, YAML, and Python for ROS 2 Launch Files",
+     "url": "https://docs.ros.org/en/jazzy/How-To-Guides/Launch-file-different-formats.html"
+    },
+    {
+     "kind": "web",
+     "text": "launch_ros.actions API",
+     "url": "https://docs.ros.org/en/jazzy/p/launch_ros/launch_ros.actions.html"
+    },
+    {
+     "kind": "web",
+     "text": "Managing large projects",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Using-ROS2-Launch-For-Large-Projects.html"
+    }
+   ],
+   "co": null,
+   "note": "Objective 5",
+   "slides": null
+  },
+  {
+   "n": 18,
+   "unit": "Unit IV",
+   "topics": [
+    {
+     "name": "URDF",
+     "new": false
+    },
+    {
+     "name": "Links",
+     "new": false
+    },
+    {
+     "name": "Joints",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 11 · PDF pp 279–300"
+    }
+   ],
+   "co": "CO-4",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 19,
+   "unit": "Unit IV",
+   "topics": [
+    {
+     "name": "Visual vs Collision Geometry",
+     "new": false
+    },
+    {
+     "name": "XML Macros (Xacro)",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 11 · PDF pp 284–285, 301–305; Ch 13 · PDF pp 334–342"
+    }
+   ],
+   "co": "CO-4",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 20,
+   "unit": "Unit IV",
+   "topics": [
+    {
+     "name": "The TF2 Library",
+     "new": false
+    },
+    {
+     "name": "Coordinate Frames",
+     "new": false
+    },
+    {
+     "name": "The TF Tree",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 10 · PDF pp 266–275; Ch 12 · PDF pp 309–311"
+    }
+   ],
+   "co": "CO-4",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 21,
+   "unit": "Unit IV",
+   "topics": [
+    {
+     "name": "Static Transform Publisher",
+     "new": false
+    },
+    {
+     "name": "Broadcasting and Listening to Transforms",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "web",
+     "text": "Writing a static broadcaster (Python)",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Writing-A-Tf2-Static-Broadcaster-Py.html"
+    },
+    {
+     "kind": "web",
+     "text": "Writing a broadcaster (Python)",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Writing-A-Tf2-Broadcaster-Py.html"
+    },
+    {
+     "kind": "web",
+     "text": "Writing a listener (Python)",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Writing-A-Tf2-Listener-Py.html"
+    },
+    {
+     "kind": "web",
+     "text": "Adding a frame (Python)",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Adding-A-Frame-Py.html"
+    },
+    {
+     "kind": "web",
+     "text": "Debugging tf2 problems",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Debugging-Tf2-Problems.html"
+    }
+   ],
+   "co": "CO-4",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 22,
+   "unit": "Unit IV",
+   "topics": [
+    {
+     "name": "RViz Visualization",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 10 · PDF pp 263–265; Ch 12 · PDF pp 313–315"
+    }
+   ],
+   "co": "CO-4",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 23,
+   "unit": "Unit IV",
+   "topics": [
+    {
+     "name": "Markers",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "web",
+     "text": "Marker: Sending Basic Shapes",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/RViz/Marker-Sending-Basic-Shapes/Marker-Sending-Basic-Shapes.html"
+    },
+    {
+     "kind": "web",
+     "text": "Marker: Display types",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Intermediate/RViz/Marker-Display-types/Marker-Display-types.html"
+    }
+   ],
+   "co": "CO-4",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 24,
+   "unit": "Unit V",
+   "topics": [
+    {
+     "name": "ROS Bags (Recording and Playback)",
+     "new": false
+    },
+    {
+     "name": "Filtering Bag files",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 5 · PDF pp 131–132"
+    },
+    {
+     "kind": "web",
+     "text": "rosbag2 README",
+     "url": "https://github.com/ros2/rosbag2"
+    }
+   ],
+   "co": "CO-5",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 25,
+   "unit": "Unit V",
+   "topics": [
+    {
+     "name": "Debugging Tools",
+     "new": false
+    },
+    {
+     "name": "RQT Graph",
+     "new": false
+    },
+    {
+     "name": "RQT Plot",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 3 · PDF p 58; Ch 5 · PDF p 127"
+    },
+    {
+     "kind": "web",
+     "text": "rqt_plot package page",
+     "url": "https://index.ros.org/p/rqt_plot/"
+    }
+   ],
+   "co": "CO-5",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 26,
+   "unit": "Unit V",
+   "topics": [
+    {
+     "name": "RQT Console",
+     "new": false
+    },
+    {
+     "name": "Logging Levels (INFO, WARN, ERROR)",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "web",
+     "text": "Using rqt_console to view logs",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Using-Rqt-Console/Using-Rqt-Console.html"
+    },
+    {
+     "kind": "web",
+     "text": "Logging and logger configuration",
+     "url": "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Logging.html"
+    },
+    {
+     "kind": "web",
+     "text": "Logging (demo)",
+     "url": "https://docs.ros.org/en/jazzy/Tutorials/Demos/Logging-and-logger-configuration.html"
+    }
+   ],
+   "co": "CO-5",
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 27,
+   "unit": "Unit V",
+   "topics": [
+    {
+     "name": "Introduction to Gazebo Simulation Interface",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "S",
+     "text": "Ch 13 · PDF pp 329–357"
+    }
+   ],
+   "co": null,
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 28,
+   "unit": "Unit V",
+   "topics": [
+    {
+     "name": "Sensor Plugins",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "web",
+     "text": "Sensors (Gazebo Harmonic)",
+     "url": "https://gazebosim.org/docs/harmonic/sensors/"
+    }
+   ],
+   "co": null,
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 29,
+   "unit": "Unit V",
+   "topics": [
+    {
+     "name": "Configuration of Navigation Stack (cost maps and move base integration overview)",
+     "new": false
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "M",
+     "text": "Ch 8 · PDF pp 300–316"
+    },
+    {
+     "kind": "ros1",
+     "text": "move_base",
+     "url": "https://wiki.ros.org/move_base"
+    },
+    {
+     "kind": "ros1",
+     "text": "costmap_2d",
+     "url": "https://wiki.ros.org/costmap_2d"
+    }
+   ],
+   "co": null,
+   "note": null,
+   "slides": null
+  },
+  {
+   "n": 30,
+   "unit": "Unit V",
+   "topics": [
+    {
+     "name": "Nav2 Navigation Stack (Planner, Controller and Behavior Tree Servers)",
+     "new": true
+    }
+   ],
+   "refs": [
+    {
+     "kind": "book",
+     "src": "M",
+     "text": "Ch 8 · PDF pp 316–333"
+    }
+   ],
+   "co": null,
+   "note": null,
+   "slides": null
+  }
+ ]
+}
