@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ROS Lecture 2</title>
+<link rel="stylesheet" href="deck/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="deck/deck.css">
+</head>
+<body>
+<!-- Controls: arrows or space = next; F = full screen; N = speaker notes; A = show all builds; 1-4 = pick an answer on quiz slides.
+     Open with ?all to show every build (used for the PDF). -->
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="arm" viewBox="0 0 100 100">
+      <rect x="18" y="84" width="46" height="10" rx="2" fill="currentColor"/>
+      <path d="M41 84 L41 60 L66 34" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="41" cy="60" r="7" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <circle cx="66" cy="34" r="6" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <path d="M66 34 L82 22 M76 14 L86 22 L80 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cam" viewBox="0 0 100 100">
+      <rect x="8" y="28" width="84" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="7"/>
+      <path d="M34 28 L40 16 L60 16 L66 28" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+      <circle cx="50" cy="57" r="16" fill="none" stroke="currentColor" stroke-width="7"/>
+    </symbol>
+    <symbol id="chip" viewBox="0 0 100 100">
+      <rect x="18" y="18" width="64" height="64" rx="6" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M32 8v10M50 8v10M68 8v10M32 82v10M50 82v10M68 82v10M8 32h10M8 50h10M8 68h10M82 32h10M82 50h10M82 68h10" stroke="currentColor" stroke-width="5"/>
+    </symbol>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3F3F3F"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1591DC"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D51C39"/></marker>
+  </defs>
+</svg>
+<div id="deck" data-footer="VNR VJIET  ·  Robot Operating System  ·  Lecture 2">
+
+<section class="slide title" data-time="0:00">
+  <div class="org">VNR Vignana Jyothi Institute of Engineering and Technology, Hyderabad</div>
+  <div class="ttl">The ROS Graph, Nodes<br>and the Parameter Server</div>
+  <div class="sub">Robot Operating System · Unit I · Lecture 2</div>
+  <div class="date">AY 2026</div>
+  <div class="who">B.Tech IV Semester · Course 25PC1RA203</div>
+  <svg class="hero" viewBox="0 0 330 470">
+    <g fill="#DEEBF7" stroke="#1E4E79" stroke-width="4"><circle cx="70" cy="80" r="34"/><circle cx="250" cy="130" r="34"/><circle cx="90" cy="240" r="34"/></g>
+    <path d="M100 90 L220 125 M80 112 L88 205 M120 235 L222 150" stroke="#4BB8FA" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" class="flowing" fill="none"/>
+    <use href="#arm" x="150" y="290" width="170" height="170" style="color:#1E4E79"/>
+  </svg>
+  <aside class="notes">Welcome to Lecture 2.</aside>
+</section>
+
+<section class="slide" data-time="2:00">
+  <h1>Today in Four Steps</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>By the end you can explain a <b>node</b>, the <b>ROS graph</b>, and how a node keeps its <b>settings</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 300" width="1154" height="300"><g class="f"><circle cx="145" cy="150" r="30" fill="#1E4E79"/><text x="145" y="159" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">1</text><text x="145" y="222" font-size="22" fill="#000" text-anchor="middle" font-weight="700">Nodes</text><text x="145" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">one program, one job</text></g><g class="f"><path class="draw" pathLength="1" d="M172 150 L404 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="432" cy="150" r="30" fill="#3F3F3F"/><text x="432" y="159" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">2</text><text x="432" y="222" font-size="22" fill="#000" text-anchor="middle" font-weight="700">The ROS graph</text><text x="432" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">nodes joined by communication</text></g><g class="f"><path class="draw" pathLength="1" d="M459 150 L691 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="719" cy="150" r="30" fill="#1591DC"/><text x="719" y="159" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">3</text><text x="719" y="222" font-size="22" fill="#000" text-anchor="middle" font-weight="700">Parameters</text><text x="719" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">settings of a node</text></g><g class="f"><path class="draw" pathLength="1" d="M746 150 L978 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="1006" cy="150" r="30" fill="#D51C39"/><text x="1006" y="159" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">4</text><text x="1006" y="222" font-size="22" fill="#000" text-anchor="middle" font-weight="700">ROS 1 and ROS 2</text><text x="1006" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">where settings are kept</text></g></svg></div>
+  </div>
+  
+  <aside class="notes">Last time we saw why ROS exists and how programs find each other. Today we zoom into one program, which ROS calls a node. Then we connect many nodes into a graph. Finally we look at parameters, the settings of a node, and compare how ROS 1 and ROS 2 store them.</aside>
+</section>
+
+<section class="slide" data-time="4:00">
+  <h1>Recap: Programs Must Find Each Other</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Lecture 1: a robot runs <b>many programs</b>. <b>Middleware</b> helps them find each other and exchange data.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 330" width="1154" height="330"><g class="f"><rect x="60" y="40" width="250" height="90" fill="#F2F2F2"/><text x="185.0" y="83.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">ROS 1</text><text x="185.0" y="107.0" font-size="16" text-anchor="middle" fill="#3F3F3F">a master helps nodes find each other</text><rect x="60" y="190" width="250" height="90" fill="#DEEBF7"/><text x="185.0" y="233.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">ROS 2</text><text x="185.0" y="257.0" font-size="16" text-anchor="middle" fill="#3F3F3F">nodes find each other (DDS)</text></g><g class="f"><rect x="420" y="40" width="680" height="240" fill="#fff" stroke="#D9D9D9" stroke-width="2"/><rect x="450" y="150" width="150" height="60" fill="#DEEBF7"/><text x="525.0" y="188.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Camera</text><rect x="700" y="60" width="150" height="60" fill="#DEEBF7"/><text x="775.0" y="98.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Detector</text><rect x="930" y="150" width="140" height="60" fill="#DEEBF7"/><text x="1000.0" y="188.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Planner</text><path d="M600 175 L700 100" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><path d="M850 100 L935 150" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><text x="760" y="250" font-size="20" fill="#1E4E79" text-anchor="middle" font-weight="700">Today: what exactly is one of these boxes?</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3</div></div>
+  <aside class="notes">Quick recap of Lecture 1. A robot is many small programs. Middleware is the layer that lets them find each other and exchange data. In ROS 1 a master helps them find each other; in ROS 2 they discover each other themselves through DDS. Today we name those small programs properly and look at their settings. Ask: what did we call each small program? Answer: a node.</aside>
+</section>
+
+<section class="slide" data-time="6:00">
+  <h1>Program and Node</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>node</b> is a normal program that also uses ROS to <b>talk to other nodes</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:50px"><div class="col" style="justify-content:center;gap:18px"><div class="defn f"><b>Node</b>: a computer program that uses ROS functions such as logs and communication with other nodes.</div><div class="box left f">A node can print logs</div><div class="box left f">A node can open a window</div><div class="box left f">A node can drive hardware</div></div><div class="col" style="justify-content:center"><div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 430 340" width="430" height="340"><g class="f"><rect x="20" y="20" width="390" height="130" fill="#F2F2F2"/><text x="215" y="68" font-size="26" fill="#000" text-anchor="middle" font-weight="700">Ordinary program</text><text x="215" y="106" font-size="19" fill="#3F3F3F" text-anchor="middle">does its own work</text></g><g class="f"><rect x="20" y="190" width="390" height="130" fill="#DEEBF7" stroke="#1591DC" stroke-width="3"/><text x="215" y="238" font-size="26" fill="#000" text-anchor="middle" font-weight="700">ROS node</text><text x="215" y="276" font-size="19" fill="#3F3F3F" text-anchor="middle">own work + ROS features</text></g></svg></div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3, pp. 37-38 (Recap: nodes)</div></div>
+  <aside class="notes">Start from the definition. A ROS 2 node is a regular computer program. What makes it a node is that it also gets the ROS features: logging, and communication with other nodes. Book examples: a node that prints logs, one that shows a window, one that is a hardware driver. Next we run two real nodes to see this happen.</aside>
+</section>
+
+<section class="slide" data-time="8:00">
+  <h1>Running Your First Nodes</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Start a node with <b>ros2 run &lt;package&gt; &lt;executable&gt;</b>. Two nodes can then exchange text.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col" style="justify-content:center;gap:16px"><div class="colhead f">Terminal 1</div><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:18px;line-height:26px;white-space:pre;overflow:hidden;text-align:left">$ ros2 run demo_nodes_cpp talker
+[INFO] [talker]: Publishing:
+  &#x27;Hello World: 1&#x27;</pre></div><div class="colhead f">Terminal 2</div><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:18px;line-height:26px;white-space:pre;overflow:hidden;text-align:left">$ ros2 run demo_nodes_cpp listener
+[INFO] [listener]: I heard:
+  [Hello World: 9]</pre></div></div><div class="col" style="justify-content:center;gap:16px"><div class="box left f"><b>talker</b> prints a message every second</div><div class="box left f"><b>listener</b> prints what the talker sent</div><div class="callout f">Stop the talker: the listener stops printing</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3, pp. 34-35 (timestamps shortened)</div></div>
+  <aside class="notes">This is the book first experiment. In terminal 1 run the talker from the demo_nodes_cpp package. The template is ros2 run, package name, executable name. In terminal 2 run the listener. Whatever the talker prints is heard by the listener, so the two programs are communicating. If you stop the talker, the listener stops. Next: how do we see this on one picture?</aside>
+</section>
+
+<section class="slide" data-time="11:00">
+  <h1>One Node, One Job</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Each node does <b>one small job</b>. Together the nodes make the robot work.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 330" width="1154" height="330"><g class="f"><rect x="60" y="60" width="330" height="100" fill="#DEEBF7"/><text x="225.0" y="108.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">turtle_teleop_key</text><text x="225.0" y="132.0" font-size="16" text-anchor="middle" fill="#3F3F3F">reads the keyboard</text></g><g class="f"><path d="M395 110 H740" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><text x="567" y="94" font-size="17" fill="#7F7F7F" text-anchor="middle">movement commands</text><circle r="8" fill="#1591DC"><animateMotion dur="2.4s" repeatCount="indefinite" path="M395 110 H740"/></circle></g><g class="f"><rect x="745" y="60" width="350" height="100" fill="#DEEBF7"/><text x="920.0" y="108.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">turtlesim_node</text><text x="920.0" y="132.0" font-size="16" text-anchor="middle" fill="#3F3F3F">draws the turtle and moves it</text></g><g class="f"><text x="227" y="215" font-size="22" fill="#1E4E79" text-anchor="middle" font-weight="700">Job 1: listen to keys</text><text x="920" y="215" font-size="22" fill="#1E4E79" text-anchor="middle" font-weight="700">Job 2: show the robot</text><text x="577" y="285" font-size="22" fill="#000" text-anchor="middle" font-weight="700">Neither node knows how the other one works inside</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3, pp. 36-37 (turtlesim)</div></div>
+  <aside class="notes">In the second experiment we ran turtlesim. One node reads the keys you press. The other node shows the turtle and moves it. Each does one job. The keyboard node does not draw anything, and the turtle node does not read any key. They only agree on the messages between them. Check your understanding with the first quiz.</aside>
+</section>
+
+<section class="slide mcq" data-time="13:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q1</span>In ROS 2, what is a node?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>A cable that connects two computers</span></div><div class="opt ok"><span class="k">B</span><span>A computer program that also uses ROS to communicate with other nodes</span></div><div class="opt"><span class="k">C</span><span>A file that stores the robot settings</span></div><div class="opt"><span class="k">D</span><span>The window that shows the simulated robot</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">A node is a program that benefits from ROS features such as logs and communication. A node can have a window or drive hardware, but those are only examples of what it does.</div>
+  </div>
+  <aside class="notes">Let the class answer. A common wrong choice is D, because turtlesim has a window; remind them that the window is only one thing a node can do. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="15:00">
+  <h1>The ROS Graph</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>The running nodes and their communication links form the <b>ROS graph</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols w40" style="column-gap:50px"><div class="col" style="justify-content:center;gap:18px"><div class="defn f"><b>Graph</b>: a set of <b>vertices</b> (here: nodes) joined by <b>edges</b> (here: communication).</div><div class="box left f">Vertex = a node</div><div class="box left f">Edge = data flowing between nodes</div></div><div class="col" style="justify-content:center"><div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 600 400" width="600" height="400"><g class="f"><path d="M150 100 L320 200 M150 300 L320 200 M320 200 L470 100 M320 200 L470 300" stroke="#3F3F3F" stroke-width="3" fill="none"/><circle r="7" fill="#1591DC"><animateMotion dur="2.2s" repeatCount="indefinite" path="M150 100 L320 200"/></circle><circle r="7" fill="#1591DC"><animateMotion dur="2.6s" repeatCount="indefinite" path="M150 300 L320 200"/></circle><circle r="7" fill="#D51C39"><animateMotion dur="2.0s" repeatCount="indefinite" path="M320 200 L470 100"/></circle><circle r="7" fill="#D51C39"><animateMotion dur="2.4s" repeatCount="indefinite" path="M320 200 L470 300"/></circle></g><g class="f"><circle cx="120" cy="90" r="40" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><circle cx="120" cy="310" r="40" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><circle cx="320" cy="200" r="40" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><circle cx="500" cy="90" r="40" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><circle cx="500" cy="310" r="40" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><text x="120" y="97" font-size="24" fill="#000" text-anchor="middle" font-weight="700">A</text><text x="120" y="317" font-size="24" fill="#000" text-anchor="middle" font-weight="700">B</text><text x="320" y="207" font-size="24" fill="#000" text-anchor="middle" font-weight="700">C</text><text x="500" y="97" font-size="24" fill="#000" text-anchor="middle" font-weight="700">D</text><text x="500" y="317" font-size="24" fill="#000" text-anchor="middle" font-weight="700">E</text></g></svg></div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3, pp. 36-38 (rqt_graph)</div></div>
+  <aside class="notes">A graph in mathematics is a set of vertices joined by edges. In ROS the vertices are the running nodes and the edges are the communication between them. The animated dots are the data moving along the edges. The picture changes whenever nodes start or stop. Next we see the real graph that ROS draws for us.</aside>
+</section>
+
+<section class="slide" data-time="17:00">
+  <h1>Seeing the Graph with rqt_graph</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>The tool <b>rqt_graph</b> draws the running graph. Here it shows two nodes and a <b>/chatter</b> topic between them.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 330" width="1154" height="330"><g class="f"><ellipse cx="170" cy="130" rx="130" ry="60" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><text x="170" y="137" font-size="21" fill="#000" text-anchor="middle" font-weight="700">/talker</text><ellipse cx="985" cy="130" rx="130" ry="60" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><text x="985" y="137" font-size="21" fill="#000" text-anchor="middle" font-weight="700">/listener</text><rect x="475" y="95" width="204" height="70" rx="4" fill="#F2F2F2" stroke="#3F3F3F" stroke-width="3"/><text x="577" y="140" font-size="24" fill="#000" text-anchor="middle" font-weight="700">/chatter</text></g><g class="f"><path d="M300 130 H470" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><path d="M682 130 H850" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><circle r="8" fill="#1591DC"><animateMotion dur="3s" repeatCount="indefinite" path="M300 130 H470 M682 130 H850"/></circle></g><g class="f"><text x="235" y="235" font-size="22" fill="#1E4E79" text-anchor="middle" font-weight="700">publisher</text><text x="920" y="235" font-size="22" fill="#1E4E79" text-anchor="middle" font-weight="700">subscriber</text><text x="577" y="235" font-size="22" fill="#1E4E79" text-anchor="middle" font-weight="700">topic</text></g><g class="f"><text x="577" y="285" font-size="21" fill="#000" text-anchor="middle" font-weight="700">The talker sends to the topic, not directly to the listener</text><text x="577" y="318" font-size="18" fill="#3F3F3F" text-anchor="middle">Note: executable turtle_teleop_key runs the node named teleop_turtle</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3, pp. 35-38 (Figure 3.1, note on names)</div></div>
+  <aside class="notes">The book also notes that the executable name (turtle_teleop_key) can differ from the node name (teleop_turtle). Run rqt_graph while the talker and listener are running. You see two nodes and a box between them. The box is the topic named chatter. The talker is a publisher, the listener is a subscriber. The talker does not send straight to the listener; it publishes on the topic. We study topics properly in a later lecture. For now just read the graph: ovals are nodes, the box is the topic, arrows show the direction of data.</aside>
+</section>
+
+<section class="slide" data-time="19:00">
+  <h1>Why Many Small Nodes?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Splitting a robot into small nodes makes it <b>easier to build, test and change</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 330" width="1154" height="330"><g class="f"><rect x="30" y="40" width="230" height="90" fill="#DEEBF7"/><text x="145.0" y="93.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Camera node</text><rect x="30" y="190" width="230" height="90" fill="#DEEBF7"/><text x="145.0" y="243.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Motor node</text></g><g class="f"><rect x="460" y="115" width="230" height="100" fill="#DEEBF7"/><text x="575.0" y="173.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Planner node</text><path d="M262 85 L458 150 M262 235 L458 180" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/></g><g class="f"><rect x="870" y="115" width="250" height="100" fill="#FFE699" stroke="#D51C39" stroke-width="2.5"/><text x="995.0" y="163.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">New planner</text><text x="995.0" y="187.0" font-size="16" text-anchor="middle" fill="#3F3F3F">replaces the old one</text><path d="M692 165 H866" stroke="#D51C39" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ahr)"/></g><g class="f"><text x="577" y="315" font-size="22" fill="#000" text-anchor="middle" font-weight="700">Change one node. The others keep running as they are.</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3, pp. 33-38 (nodes)</div></div>
+  <aside class="notes">This links back to Lecture 1: one robot, many programs, each with one job. With small nodes, one person can write the camera node and another the planner. You can test a node alone. If you want a better planner, you replace only the planner node. The camera and motor nodes do not change. This design idea is the reason ROS works for large robots. Time for the second quiz.</aside>
+</section>
+
+<section class="slide mcq" data-time="22:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q2</span>In the ROS graph, what do the vertices (circles) and the edges (arrows) stand for?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>Vertices are topics and edges are files</span></div><div class="opt"><span class="k">B</span><span>Vertices are computers and edges are cables</span></div><div class="opt ok"><span class="k">C</span><span>Vertices are nodes and edges are communication between them</span></div><div class="opt"><span class="k">D</span><span>Vertices are parameters and edges are launch files</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">The ROS graph is the set of running <b>nodes</b> (vertices) joined by their <b>communication</b> (edges). rqt_graph draws it for the nodes that are running now.</div>
+  </div>
+  <aside class="notes">Option B is tempting because of the word network; point out that the graph is about programs, not machines. Move on to commands for nodes. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="24:00">
+  <h1>Asking ROS About Nodes</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Two commands show running nodes: <b>ros2 node list</b> and <b>ros2 node info</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col" style="justify-content:center;gap:16px"><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:20px;line-height:29px;white-space:pre;overflow:hidden;text-align:left">$ ros2 node list
+/my_node_name</pre></div><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:18px;line-height:26px;white-space:pre;overflow:hidden;text-align:left">$ ros2 node info /my_node_name
+/my_node_name
+  Subscribers:
+  Publishers:
+    /parameter_events: ...
+    /rosout: rcl_interfaces/msg/Log</pre></div></div><div class="col" style="justify-content:center;gap:16px"><div class="box left f"><b>list</b>: names of running nodes</div><div class="box left f"><b>info</b>: topics, services and actions of one node</div><div class="callout f">Start the node first; then you can inspect it</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, pp. 105-106 (shortened output)</div></div>
+  <aside class="notes">ROS gives us command-line tools for introspection. ros2 node list prints the names of all running nodes. ros2 node info followed by a node name shows what that node publishes, subscribes to, and which services it offers. The output here is shortened; the book output is longer. You must start the node first. Use tab completion and the -h option when in doubt. Next we look at the ROS 1 view of a node.</aside>
+</section>
+
+<section class="slide" data-time="26:00">
+  <h1>ROS 1: Nodes and the Master</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>In <b>ROS 1</b> a node is also a program. A <b>master</b> started by <b>roscore</b> helps nodes find each other.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col" style="justify-content:center"><div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 640 340" width="640" height="340"><g class="f"><rect x="215" y="20" width="210" height="90" fill="#FFE699" stroke="#D51C39" stroke-width="3"/><text x="320" y="62" font-size="24" fill="#000" text-anchor="middle" font-weight="700">ROS 1 Master</text><text x="320" y="90" font-size="17" fill="#3F3F3F" text-anchor="middle">started by roscore</text></g><g class="f"><rect x="20" y="230" width="200" height="80" fill="#DEEBF7"/><text x="120.0" y="278.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node A</text><rect x="420" y="230" width="200" height="80" fill="#DEEBF7"/><text x="520.0" y="278.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node B</text><path d="M120 228 L240 114" stroke="#7F7F7F" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ah)"/><path d="M520 228 L400 114" stroke="#7F7F7F" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ah)"/><text x="110" y="160" font-size="17" fill="#7F7F7F" text-anchor="middle">register</text><text x="535" y="160" font-size="17" fill="#7F7F7F" text-anchor="middle">register</text></g><g class="f"><path d="M224 270 H416" stroke="#1591DC" stroke-width="3.5" marker-end="url(#ahb)"/><circle r="8" fill="#1591DC"><animateMotion dur="2.5s" repeatCount="indefinite" path="M224 270 H416"/></circle><text x="320" y="258" font-size="17" fill="#1591DC" text-anchor="middle">data direct</text></g></svg></div></div><div class="col" style="justify-content:center;gap:16px"><div class="box left f">Master: <b>name service</b> for nodes</div><div class="box left f"><code>roscore</code> must run before the nodes</div><div class="callout f">ROS 2 has no master: nodes discover each other</div></div></div>
+  </div>
+  <div class="fn"><div>ROS Wiki, "ROS/Tutorials/UnderstandingNodes", wiki.ros.org</div><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3 (ROS 2 nodes)</div></div>
+  <aside class="notes">ROS 1 wiki: a node is a process that performs computation, and the master provides naming and registration so nodes can find each other. You start the master with the command roscore, and roscore also starts the parameter server and a logging node. Nodes register with the master, then talk to each other directly. ROS 2 has no master. Now we move from nodes to their settings.</aside>
+</section>
+
+<section class="slide" data-time="28:00">
+  <h1>What Is a Parameter?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>parameter</b> is a <b>setting</b> of a node that you can change when you start the node.</span></div>
+  <div class="body ctr ">
+<div class="cols w40" style="column-gap:50px"><div class="col" style="justify-content:center;gap:16px"><div class="defn f"><b>Parameter</b>: a setting of a node, with a <b>name</b> and a <b>data type</b>.</div><div class="box left f">Like a variable, but set from outside</div></div><div class="col" style="justify-content:center"><div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 600 340" width="600" height="340"><g class="f"><rect x="40" y="10" width="520" height="320" fill="#F2F2F2" stroke="#1E4E79" stroke-width="3"/><text x="300" y="52" font-size="26" fill="#000" text-anchor="middle" font-weight="700">Camera driver node</text></g><g class="f"><rect x="70" y="80" width="460" height="70" fill="#DEEBF7"/><text x="300" y="123" font-size="24" fill="#000" text-anchor="middle">device_name : string</text></g><g class="f"><rect x="70" y="170" width="460" height="70" fill="#DEEBF7"/><text x="300" y="213" font-size="24" fill="#000" text-anchor="middle">fps : integer</text></g><g class="f"><rect x="70" y="260" width="460" height="55" fill="#DEEBF7"/><text x="300" y="296" font-size="24" fill="#000" text-anchor="middle">simulation_mode : boolean</text></g></svg></div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 8, pp. 188-190 (Figure 8.1)</div></div>
+  <aside class="notes">Definition first. A parameter is a setting for a node that you can set when you start the node. It has a name and a data type, just like a variable. The book example is a camera driver with three settings: the USB device name, the frames per second, and a simulation mode flag. Common types are boolean, integer, float, string and lists of these. Why not just write these values in the code? That is the next slide.</aside>
+</section>
+
+<section class="slide" data-time="30:00">
+  <h1>Why Not Write Values in the Code?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>With <b>parameters</b>, one code gives many nodes with <b>different settings</b>. No rebuild is needed.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 340" width="1154" height="340"><g class="f"><rect x="40" y="110" width="270" height="110" fill="#F2F2F2"/><text x="175.0" y="163.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">camera_driver</text><text x="175.0" y="187.0" font-size="16" text-anchor="middle" fill="#3F3F3F">one program</text></g><g class="f"><path d="M312 150 L470 80" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><path d="M312 190 L470 260" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/></g><g class="f"><rect x="474" y="30" width="640" height="100" fill="#DEEBF7"/><text x="794" y="72" font-size="26" fill="#000" text-anchor="middle" font-weight="700">Camera 1</text><text x="794" y="106" font-size="20" fill="#3F3F3F" text-anchor="middle">/dev/ttyUSB0 , 30 FPS , simulation off</text></g><g class="f"><rect x="474" y="210" width="640" height="100" fill="#DEEBF7"/><text x="794" y="252" font-size="26" fill="#000" text-anchor="middle" font-weight="700">Camera 2</text><text x="794" y="286" font-size="20" fill="#3F3F3F" text-anchor="middle">/dev/ttyUSB1 , 60 FPS , simulation off</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 8, pp. 188-190 (Figure 8.2)</div></div>
+  <aside class="notes">Imagine you hard-code the port and the frame rate. If the USB port changes, you edit the code and build again. If you have two cameras, you copy the code. With parameters you start the same program twice and give different values at start-up. At run time you also rename the second node, because two nodes cannot have the same name. Parameters also help other developers, who can configure your node without reading its code.</aside>
+</section>
+
+<section class="slide" data-time="33:00">
+  <h1>Giving Parameters at Start-up</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Add <b>--ros-args</b> once, then <b>-p name:=value</b> for each parameter.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col" style="justify-content:center;gap:16px"><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:19px;line-height:27px;white-space:pre;overflow:hidden;text-align:left">$ ros2 run turtlesim turtlesim_node \
+    --ros-args -p background_b:=0 \
+    -p background_r:=0</pre></div><div class="callout f">Not given: background_g keeps its default value (86)</div></div><div class="col" style="justify-content:center;gap:16px"><div class="box left f">Blue and red set to 0</div><div class="box left f">The turtlesim window turns <b>dark green</b></div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3, pp. 51-52; Ch. 8, p. 193</div></div>
+  <aside class="notes">This is the turtlesim example from the book. The node has parameters background_r, background_g and background_b. We start it with ros-args, written only once, and then minus p for each parameter. We set blue and red to zero and leave green at its default of 86, so the window becomes dark green. A parameter you do not give keeps its default value. Another quiz now.</aside>
+</section>
+
+<section class="slide mcq" data-time="35:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q3</span>Why do we use parameters instead of writing settings (such as the USB port) inside the code?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>Parameters make the node run faster</span></div><div class="opt"><span class="k">B</span><span>Parameters let two nodes share the same name</span></div><div class="opt"><span class="k">C</span><span>Parameters are required before any node can start</span></div><div class="opt ok"><span class="k">D</span><span>The same code can run as different nodes with different settings, with no rebuild</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">A parameter is a setting given at run time. The same code can start many nodes with different values. Nodes still need different names, and nodes can start without any parameters.</div>
+  </div>
+  <aside class="notes">Option B is wrong: the book renames the second node because two nodes cannot have the same name. Option C is wrong because every parameter has a default value. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="37:00">
+  <h1>ROS 2: Parameters Belong to the Node</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>In ROS 2 every node keeps <b>its own parameters</b>. There is <b>no central server</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 340" width="1154" height="340"><g class="f"><rect x="40" y="30" width="460" height="270" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><text x="270" y="70" font-size="28" fill="#000" text-anchor="middle" font-weight="700">/num_pub1</text><text x="270" y="125" font-size="24" fill="#000" text-anchor="middle">number = 3</text><text x="270" y="170" font-size="24" fill="#000" text-anchor="middle">publish_period = 0.5</text><text x="270" y="230" font-size="18" fill="#3F3F3F" text-anchor="middle">its own copy of the settings</text></g><g class="f"><rect x="650" y="30" width="460" height="270" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><text x="880" y="70" font-size="28" fill="#000" text-anchor="middle" font-weight="700">/num_pub2</text><text x="880" y="125" font-size="24" fill="#000" text-anchor="middle">number = 4</text><text x="880" y="170" font-size="24" fill="#000" text-anchor="middle">publish_period = 1.0</text><text x="880" y="230" font-size="18" fill="#3F3F3F" text-anchor="middle">its own copy of the settings</text></g><g class="f"><text x="577" y="150" font-size="24" fill="#D51C39" text-anchor="middle" font-weight="700">not</text><text x="577" y="185" font-size="24" fill="#D51C39" text-anchor="middle" font-weight="700">shared</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3, p. 51; Ch. 8, pp. 190, 199</div></div>
+  <aside class="notes">In ROS 2, parameters exist within a node. The book runs two nodes from the same code. The number parameter in num_pub1 is not the same as the number parameter in num_pub2. If you stop a node, its parameters are destroyed with it. There is no separate place where all parameters are kept. Next the ROS 1 way.</aside>
+</section>
+
+<section class="slide" data-time="39:00">
+  <h1>ROS 1: The Parameter Server</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>In <b>ROS 1</b> all nodes read and write settings in one <b>central store</b>, the <b>Parameter Server</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col" style="justify-content:center"><div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 640 350" width="640" height="350"><g class="f"><rect x="150" y="15" width="340" height="150" fill="#FFE699" stroke="#D51C39" stroke-width="3"/><text x="320" y="52" font-size="22" fill="#000" text-anchor="middle" font-weight="700">ROS 1 Master</text><rect x="185" y="70" width="270" height="75" fill="#fff" stroke="#D51C39" stroke-width="2"/><text x="320" y="100" font-size="22" fill="#000" text-anchor="middle" font-weight="700">Parameter Server</text><text x="320" y="128" font-size="17" fill="#3F3F3F" text-anchor="middle">one shared store</text></g><g class="f"><rect x="20" y="260" width="170" height="70" fill="#DEEBF7"/><text x="105.0" y="303.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node A</text><rect x="235" y="260" width="170" height="70" fill="#DEEBF7"/><text x="320.0" y="303.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node B</text><rect x="450" y="260" width="170" height="70" fill="#DEEBF7"/><text x="535.0" y="303.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node C</text><path d="M105 256 L230 170 M320 256 V172 M535 256 L410 170" stroke="#1591DC" stroke-width="3" marker-end="url(#ahb)"/></g></svg></div></div><div class="col" style="justify-content:center;gap:16px"><div class="defn f"><b>Parameter Server</b>: a shared dictionary that nodes reach over the network.</div><div class="box left f">Hosted by the <b>master</b></div><div class="callout f">Meant for settings, not for fast data</div></div></div>
+  </div>
+  <div class="fn"><div>ROS Wiki, "Parameter Server", wiki.ros.org/Parameter%20Server</div></div>
+  <aside class="notes">ROS 1 wiki: the Parameter Server is a shared, multi-variate dictionary that is accessible via network APIs. Nodes use it to store and retrieve parameters at run time. It runs inside the master, and roscore starts it. The wiki also says it is not designed for high performance, so it is for static, non-binary configuration data. So in ROS 1 any node can read settings from one central place. In ROS 2 each node holds its own.</aside>
+</section>
+
+<section class="slide" data-time="41:00">
+  <h1>ROS 1 and ROS 2: Where Are Settings Kept?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS 1 keeps settings in <b>one place</b>. ROS 2 keeps them <b>inside each node</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><table class="rt" style="font-size:21px;width:100%"><tr><th></th><th>ROS 1</th><th>ROS 2</th></tr><tr><th class="l">Where settings live</th><td>Parameter Server in the master</td><td style="background:#DEEBF7">Inside each node</td></tr><tr><th class="l">Needs the master?</th><td>Yes (roscore)</td><td style="background:#DEEBF7">No master</td></tr><tr><th class="l">Node stops</th><td>Server is separate from nodes</td><td style="background:#DEEBF7">Its parameters are gone</td></tr><tr><th class="l">Set at start-up</th><td>Parameter Server</td><td style="background:#DEEBF7"><code>ros2 run ... -p name:=value</code></td></tr></table></div>
+  </div>
+  <div class="fn"><div>ROS Wiki, "Parameter Server"; Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3, p. 51</div></div>
+  <aside class="notes">Put the two ideas side by side. In ROS 1 there is one shared dictionary hosted by the master, so the values live on the server. In ROS 2 there is no master and a parameter exists within its node; if the node stops, the parameter is destroyed. Next we use the ros2 param commands.</aside>
+</section>
+
+<section class="slide" data-time="44:00">
+  <h1>Looking at Parameters from the Terminal</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Use <b>ros2 param list</b> to see them, <b>get</b> to read one and <b>set</b> to change one.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col" style="justify-content:center;gap:14px"><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:19px;line-height:27px;white-space:pre;overflow:hidden;text-align:left">$ ros2 param list
+/num_pub1:
+  number
+  publish_period</pre></div><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:19px;line-height:27px;white-space:pre;overflow:hidden;text-align:left">$ ros2 param get /num_pub1 number
+Integer value is: 3</pre></div><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:18px;line-height:26px;white-space:pre;overflow:hidden;text-align:left">$ ros2 param set /number_publisher number 3
+Set parameter successful</pre></div></div><div class="col" style="justify-content:center;gap:16px"><div class="box left f"><b>list</b>: all parameters, per node</div><div class="box left f"><b>get</b>: node name + parameter name</div><div class="callout f">A new value is not used by the code until the node reads it again</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 8, pp. 198-201 (shortened output)</div></div>
+  <aside class="notes">For parameters ROS 2 has the ros2 param tool. list shows each node with its parameters. get needs the node name and the parameter name. set changes a value while the node runs. Careful: the book shows that after set, the node kept publishing the old number, because the code needs a parameter callback to react to the change. We do not cover that today. Last quiz, then the summary.</aside>
+</section>
+
+<section class="slide mcq" data-time="46:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q4</span>In ROS 2, you stop the node /num_pub1. What happens to its parameters?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt ok"><span class="k">A</span><span>They are destroyed with the node</span></div><div class="opt"><span class="k">B</span><span>They stay in a central Parameter Server</span></div><div class="opt"><span class="k">C</span><span>They move to /num_pub2</span></div><div class="opt"><span class="k">D</span><span>They are saved in the master</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">In ROS 2 a parameter exists within its node, so stopping the node destroys it. The central Parameter Server hosted by the master belongs to ROS 1.</div>
+  </div>
+  <aside class="notes">Options B and D describe ROS 1. Ask students to explain why ROS 2 has no master at all, using the recap from Lecture 1. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="48:00">
+  <h1>Summary</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>node</b> is a program with one job. Nodes form the <b>graph</b>. <b>Parameters</b> are their settings.</span></div>
+  <div class="body ctr ">
+<table class="rt blue" style="font-size:21px;width:100%"><tr><th>Term</th><th>In one line</th></tr><tr><td><b>Node</b></td><td>A program that uses ROS to talk to other nodes</td></tr><tr><td><b>ROS graph</b></td><td>Running nodes (vertices) joined by communication (edges)</td></tr><tr><td><b>ros2 run / node list / node info</b></td><td>Start a node, list nodes, inspect one node</td></tr><tr><td><b>Parameter</b></td><td>A setting of a node, with a name and a type</td></tr><tr><td><b>ROS 2 parameters</b></td><td>Kept inside each node; no central server</td></tr><tr><td><b>ROS 1 Parameter Server</b></td><td>Shared dictionary hosted by the master</td></tr></table><div class="callout" style="margin-top:12px">Next lecture: the ROS file system, packages and stacks</div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 3 and Ch. 8; ROS Wiki, "Parameter Server"</div></div>
+  <aside class="notes">Summarise the six terms. A node is a program; the graph is nodes plus communication; ros2 run, node list and node info are the tools; a parameter is a setting; ROS 2 keeps parameters in each node, ROS 1 keeps them in the master Parameter Server. Next lecture is the ROS file system, packages and stacks, where we see where nodes are stored on disk.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<script src="deck/vendor/katex/katex.min.js"></script>
+<script src="deck/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="deck/deck.js"></script>
+</body>
+</html>

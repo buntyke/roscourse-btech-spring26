@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ROS Lecture 3</title>
+<link rel="stylesheet" href="deck/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="deck/deck.css">
+</head>
+<body>
+<!-- Controls: arrows or space = next; F = full screen; N = speaker notes; A = show all builds; 1-4 = pick an answer on quiz slides.
+     Open with ?all to show every build (used for the PDF). -->
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="arm" viewBox="0 0 100 100">
+      <rect x="18" y="84" width="46" height="10" rx="2" fill="currentColor"/>
+      <path d="M41 84 L41 60 L66 34" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="41" cy="60" r="7" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <circle cx="66" cy="34" r="6" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <path d="M66 34 L82 22 M76 14 L86 22 L80 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cam" viewBox="0 0 100 100">
+      <rect x="8" y="28" width="84" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="7"/>
+      <path d="M34 28 L40 16 L60 16 L66 28" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+      <circle cx="50" cy="57" r="16" fill="none" stroke="currentColor" stroke-width="7"/>
+    </symbol>
+    <symbol id="chip" viewBox="0 0 100 100">
+      <rect x="18" y="18" width="64" height="64" rx="6" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M32 8v10M50 8v10M68 8v10M32 82v10M50 82v10M68 82v10M8 32h10M8 50h10M8 68h10M82 32h10M82 50h10M82 68h10" stroke="currentColor" stroke-width="5"/>
+    </symbol>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3F3F3F"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1591DC"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D51C39"/></marker>
+  </defs>
+</svg>
+<div id="deck" data-footer="VNR VJIET  ·  Robot Operating System  ·  Lecture 3">
+
+<section class="slide title" data-time="0:00">
+  <div class="org">VNR Vignana Jyothi Institute of Engineering and Technology, Hyderabad</div>
+  <div class="ttl">The ROS File System,<br>Packages and Stacks</div>
+  <div class="sub">Robot Operating System · Unit I · Lecture 3</div>
+  <div class="date">AY 2026</div>
+  <div class="who">B.Tech IV Semester · Course 25PC1RA203</div>
+  <svg class="hero" viewBox="0 0 330 470">
+    <g fill="#DEEBF7" stroke="#1E4E79" stroke-width="4"><circle cx="70" cy="80" r="34"/><circle cx="250" cy="130" r="34"/><circle cx="90" cy="240" r="34"/></g>
+    <path d="M100 90 L220 125 M80 112 L88 205 M120 235 L222 150" stroke="#4BB8FA" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" class="flowing" fill="none"/>
+    <use href="#arm" x="150" y="290" width="170" height="170" style="color:#1E4E79"/>
+  </svg>
+  <aside class="notes">Welcome to Lecture 3.</aside>
+</section>
+
+<section class="slide" data-time="2:00">
+  <h1>Today</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>We learn <b>where ROS code lives</b>: packages, and how ROS 1 grouped them.</span></div>
+  <div class="body nofn ctr ">
+<div class="pills" style="margin-top:6px"><span class="pill">Package</span><span class="pill">Python vs C++ package</span><span class="pill">ros2 pkg create</span><span class="pill">File system on disk</span><span class="pill">ROS 1 stacks</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><div style="display:flex;flex-direction:column;gap:14px"><div class="box left f">1. What is a package, and why do we need it?</div><div class="box left f">2. What is inside a Python package and a C++ package</div><div class="box left f">3. How the ROS file system looks on disk</div><div class="box left f">4. ROS 1 stacks and metapackages, and what ROS 2 does</div></div></div>
+  </div>
+  
+  <aside class="notes">Today we answer a practical question: when you write a node, where do you put it? The answer is a package. We will see what is inside one, how to create one, and how the files are arranged on disk. At the end we look at ROS 1, which also had stacks, and compare with ROS 2. Let us begin with a quick recap.</aside>
+</section>
+
+<section class="slide" data-time="4:00">
+  <h1>Recap: Nodes and the Graph</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>In Lecture 2 a robot became a <b>graph of nodes</b>. But a node is code. <b>Where does that code live?</b></span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 300" width="1154" height="300"><defs></defs>
+  <g class="f"><rect x="60" y="40" width="220" height="80" fill="#DEEBF7"/><text x="170.0" y="88.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">camera_node</text><rect x="470" y="40" width="220" height="80" fill="#DEEBF7"/><text x="580.0" y="88.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">detector_node</text><rect x="880" y="40" width="220" height="80" fill="#DEEBF7"/><text x="990.0" y="88.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">arm_node</text></g>
+  <g class="f"><path d="M282 80 H466" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ahb)"/><path d="M692 80 H876" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ahb)"/>
+  <circle r="8" fill="#1591DC"><animateMotion dur="2s" repeatCount="indefinite" path="M282 80 H466"/></circle><circle r="8" fill="#1591DC"><animateMotion dur="2s" repeatCount="indefinite" path="M692 80 H876"/></circle></g>
+  <g class="f"><text x="577" y="200" font-size="46" font-weight="700" fill="#D51C39" text-anchor="middle" class="pulse">?</text>
+  <text x="577" y="250" font-size="26" font-weight="700" text-anchor="middle">Which folder holds each node's code?</text>
+  <text x="577" y="282" font-size="20" fill="#3F3F3F" text-anchor="middle">Ten nodes means ten programs. We need a way to organise them.</text></g></svg></div>
+  </div>
+  
+  <aside class="notes">Last lecture we saw that a ROS system is a graph: nodes joined by topics. Each node is a program, so each is real code in real files. Now imagine a robot with thirty nodes in one folder. Files from the camera, the motors and the planner would all be mixed up. We need a unit of organisation. That unit is the package.</aside>
+</section>
+
+<section class="slide" data-time="6:00">
+  <h1>What Is a Package?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>package</b> is one independent sub-part of your application, with its own nodes and files.</span></div>
+  <div class="body ctr ">
+<div class="defn f">A <b>ROS 2 package</b> is a sub-part of your application. Every node you create exists <b>inside a package</b>.</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 290" width="1154" height="290"><defs></defs>
+  <rect class="f" x="10" y="10" width="1134" height="270" fill="none" stroke="#3F3F3F" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <text class="f" x="30" y="42" font-size="20" fill="#3F3F3F">Robotic arm: pick and place objects</text>
+  <g class="f"><rect x="50" y="80" width="300" height="150" fill="#DEEBF7"/><text x="200.0" y="153.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Camera package</text><text x="200.0" y="177.0" font-size="16" text-anchor="middle" fill="#3F3F3F">handles the camera</text></g>
+  <g class="f"><rect x="427" y="80" width="300" height="150" fill="#DEEBF7"/><text x="577.0" y="153.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Hardware package</text><text x="577.0" y="177.0" font-size="16" text-anchor="middle" fill="#3F3F3F">controls the motors</text></g>
+  <g class="f"><rect x="804" y="80" width="300" height="150" fill="#DEEBF7"/><text x="954.0" y="153.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Motion planning</text><text x="954.0" y="177.0" font-size="16" text-anchor="middle" fill="#3F3F3F">computes arm motion</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 86, Fig. 4.1</div></div>
+  <aside class="notes">This is the book example. We want a robotic arm that picks and places objects. Before writing any node, split the job into sub-parts. One package for the camera, one for hardware control of the motors, one for motion planning. Each package is an independent unit responsible for one sub-part. Why is this split so useful? Let us see.</aside>
+</section>
+
+<section class="slide" data-time="8:00">
+  <h1>Why Do We Need Packages?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Packages keep nodes <b>organised</b>, <b>dependencies</b> clear, and work <b>shareable</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px">
+  <div class="f" style="border:1.5px solid #3F3F3F;padding:16px;text-align:center"><div style="font-size:30px;font-weight:700;color:#1591DC">Organise</div><div style="font-size:22px;line-height:30px;margin-top:8px">Related nodes sit together. The camera team never touches the motor code.</div></div>
+  <div class="f" style="border:1.5px solid #3F3F3F;padding:16px;text-align:center"><div style="font-size:30px;font-weight:700;color:#1591DC">Depend</div><div style="font-size:22px;line-height:30px;margin-top:8px">A package says which other packages it needs, for example <b>rclpy</b>.</div></div>
+  <div class="f" style="border:1.5px solid #3F3F3F;padding:16px;text-align:center"><div style="font-size:30px;font-weight:700;color:#1591DC">Reuse</div><div style="font-size:22px;line-height:30px;margin-top:8px">A package can be installed and used in another robot.</div></div></div>
+  <div class="callout f">The package is the <b>smallest unit</b> you build, install and share.</div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 86</div></div>
+  <aside class="notes">Three reasons. First, organisation: related nodes live together and teams can work separately. Second, dependencies: the book says packages help to handle dependencies correctly. A package lists what it needs, such as rclpy for Python nodes. Third, reuse: a package is a unit that can be installed on another robot. The reuse point is the usual ROS practice, and the book stresses organisation and dependencies. Time for a quick check.</aside>
+</section>
+
+<section class="slide mcq" data-time="11:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q1</span>In ROS 2, where does the code of a node exist?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>Directly in the home directory</span></div><div class="opt ok"><span class="k">B</span><span>Inside a package</span></div><div class="opt"><span class="k">C</span><span>Inside the colcon program</span></div><div class="opt"><span class="k">D</span><span>Inside the install folder only, never in a package</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">Every node you create exists <b>inside a package</b>. So to create a node, first create a package. The home directory, colcon and install are not where node source lives.</div>
+  </div>
+  <aside class="notes">Ask students to recall the definition of a package before revealing. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="13:00">
+  <h1>Inside a Python Package</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>Python package</b> has a same-name folder for nodes, plus <code>package.xml</code> and <code>setup.py</code>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 380" width="1154" height="380"><defs></defs><text xml:space="preserve" x="10" y="30" font-family="Menlo,Consolas,monospace" font-size="22" fill="#000">my_py_pkg/</text><text class="f" xml:space="preserve" x="10" y="61" font-family="Menlo,Consolas,monospace" font-size="22" fill="#1591DC">├── my_py_pkg/</text><text class="f" xml:space="preserve" x="10" y="92" font-family="Menlo,Consolas,monospace" font-size="22" fill="#1591DC">│   └── __init__.py</text><text class="f" xml:space="preserve" x="10" y="123" font-family="Menlo,Consolas,monospace" font-size="22" fill="#D51C39">├── package.xml</text><text class="f" xml:space="preserve" x="10" y="154" font-family="Menlo,Consolas,monospace" font-size="22" fill="#3F3F3F">├── resource/</text><text class="f" xml:space="preserve" x="10" y="185" font-family="Menlo,Consolas,monospace" font-size="22" fill="#3F3F3F">│   └── my_py_pkg</text><text class="f" xml:space="preserve" x="10" y="216" font-family="Menlo,Consolas,monospace" font-size="22" fill="#3F3F3F">├── setup.cfg</text><text class="f" xml:space="preserve" x="10" y="247" font-family="Menlo,Consolas,monospace" font-size="22" fill="#1E4E79">├── setup.py</text><text class="f" xml:space="preserve" x="10" y="278" font-family="Menlo,Consolas,monospace" font-size="22" fill="#3F3F3F">└── test/</text><text class="f" xml:space="preserve" x="10" y="309" font-family="Menlo,Consolas,monospace" font-size="22" fill="#3F3F3F">    ├── test_copyright.py</text><text class="f" xml:space="preserve" x="10" y="340" font-family="Menlo,Consolas,monospace" font-size="22" fill="#3F3F3F">    ├── test_flake8.py</text><text class="f" xml:space="preserve" x="10" y="371" font-family="Menlo,Consolas,monospace" font-size="22" fill="#3F3F3F">    └── test_pep257.py</text><g class="f" data-g="a"><text x="500" y="62" font-size="21" font-weight="700" fill="#1591DC" text-anchor="start">← same name as the package: your Python nodes go here</text></g><g class="f" data-g="b"><text x="500" y="122" font-size="21" font-weight="700" fill="#D51C39" text-anchor="start">← required in every ROS 2 package; info and dependencies</text></g><g class="f" data-g="c"><text x="500" y="242" font-size="21" font-weight="700" fill="#1E4E79" text-anchor="start">← instructions to build and install the Python nodes</text></g><g class="f" data-g="d"><text x="500" y="332" font-size="19" fill="#3F3F3F">grey: other files, used later (tests, resource)</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, pp. 62–63 (PDF pp. 87–88)</div></div>
+  <aside class="notes">This is the tree created by the command we will see shortly. Note the same name twice: the outer folder is the package, the inner folder is where your Python nodes will go, and it already holds an empty init file. package.xml is required in every ROS 2 package. setup.py holds the instructions to build and install your Python nodes. Do not worry about the grey files today. Now the C++ version.</aside>
+</section>
+
+<section class="slide" data-time="15:00">
+  <h1>Inside a C++ Package</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>C++ package</b> has <code>CMakeLists.txt</code>, <code>include/</code>, <code>src/</code> and <code>package.xml</code>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 300" width="1154" height="300"><defs></defs><text xml:space="preserve" x="10" y="40" font-family="Menlo,Consolas,monospace" font-size="24" fill="#000">my_cpp_pkg/</text><text class="f" xml:space="preserve" x="10" y="80" font-family="Menlo,Consolas,monospace" font-size="24" fill="#1E4E79">├── CMakeLists.txt</text><text class="f" xml:space="preserve" x="10" y="120" font-family="Menlo,Consolas,monospace" font-size="24" fill="#1591DC">├── include/</text><text class="f" xml:space="preserve" x="10" y="160" font-family="Menlo,Consolas,monospace" font-size="24" fill="#1591DC">│   └── my_cpp_pkg/</text><text class="f" xml:space="preserve" x="10" y="200" font-family="Menlo,Consolas,monospace" font-size="24" fill="#D51C39">├── package.xml</text><text class="f" xml:space="preserve" x="10" y="240" font-family="Menlo,Consolas,monospace" font-size="24" fill="#1591DC">└── src/</text><g class="f" data-g="a"><text x="420" y="78" font-size="21" font-weight="700" fill="#1E4E79" text-anchor="start">← how to compile the nodes and create libraries</text></g><g class="f" data-g="b"><text x="420" y="116" font-size="21" font-weight="700" fill="#1591DC" text-anchor="start">← header files (.hpp), if you split your code</text></g><g class="f" data-g="c"><text x="420" y="154" font-size="21" font-weight="700" fill="#D51C39" text-anchor="start">← required in every ROS 2 package</text></g><g class="f" data-g="d"><text x="420" y="192" font-size="21" font-weight="700" fill="#1591DC" text-anchor="start">← your C++ nodes (.cpp files)</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 64 (PDF p. 89)</div></div>
+  <aside class="notes">A C++ package looks different because C++ must be compiled. CMakeLists.txt tells the compiler how to build the nodes and libraries. Source files with the cpp extension go in src. If you split your code into header and implementation files, the headers go in include. And again, package.xml is required. Let us put the two side by side.</aside>
+</section>
+
+<section class="slide" data-time="17:00">
+  <h1>Python vs C++ Package</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Different layout, <b>same required file</b>: <code>package.xml</code> in both.</span></div>
+  <div class="body ctr ">
+<div class="cols"><div class="col"><div class="colhead">Python package</div><svg viewBox="0 0 540 300" width="540" height="300"><defs></defs><text xml:space="preserve" x="10" y="30" font-family="Menlo,Consolas,monospace" font-size="24" fill="#000">my_py_pkg/</text><text xml:space="preserve" x="10" y="68" font-family="Menlo,Consolas,monospace" font-size="24" fill="#3F3F3F">├── my_py_pkg/</text><text xml:space="preserve" x="10" y="106" font-family="Menlo,Consolas,monospace" font-size="24" fill="#D51C39">├── package.xml</text><text xml:space="preserve" x="10" y="144" font-family="Menlo,Consolas,monospace" font-size="24" fill="#3F3F3F">├── setup.py</text><text xml:space="preserve" x="10" y="182" font-family="Menlo,Consolas,monospace" font-size="24" fill="#3F3F3F">├── setup.cfg</text><text xml:space="preserve" x="10" y="220" font-family="Menlo,Consolas,monospace" font-size="24" fill="#3F3F3F">├── resource/</text><text xml:space="preserve" x="10" y="258" font-family="Menlo,Consolas,monospace" font-size="24" fill="#3F3F3F">└── test/</text></svg><div class="box sm f">Build type <b>ament_python</b></div></div><div class="col"><div class="colhead">C++ package</div><svg viewBox="0 0 540 300" width="540" height="300"><defs></defs><text xml:space="preserve" x="10" y="30" font-family="Menlo,Consolas,monospace" font-size="24" fill="#000">my_cpp_pkg/</text><text xml:space="preserve" x="10" y="68" font-family="Menlo,Consolas,monospace" font-size="24" fill="#3F3F3F">├── CMakeLists.txt</text><text xml:space="preserve" x="10" y="106" font-family="Menlo,Consolas,monospace" font-size="24" fill="#3F3F3F">├── include/</text><text xml:space="preserve" x="10" y="144" font-family="Menlo,Consolas,monospace" font-size="24" fill="#D51C39">├── package.xml</text><text xml:space="preserve" x="10" y="182" font-family="Menlo,Consolas,monospace" font-size="24" fill="#3F3F3F">└── src/</text></svg><div class="box sm f">Build type <b>ament_cmake</b></div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, pp. 62–64</div></div>
+  <aside class="notes">Compare. The Python package has setup.py and an inner folder with the same name. The C++ package has CMakeLists.txt, include and src. The red file, package.xml, is in both: the book says every ROS 2 package, Python or C++, must contain it. The build type, ament_python or ament_cmake, is chosen when we create the package. Lecture 4 opens these files in detail.</aside>
+</section>
+
+<section class="slide mcq" data-time="19:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q2</span>Which file must be present in <b>every</b> ROS 2 package, Python or C++?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>setup.py</span></div><div class="opt"><span class="k">B</span><span>CMakeLists.txt</span></div><div class="opt ok"><span class="k">C</span><span>package.xml</span></div><div class="opt"><span class="k">D</span><span>include/</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><code>package.xml</code> is required in every ROS 2 package. <code>setup.py</code> belongs to Python packages and <code>CMakeLists.txt</code> to C++ packages.</div>
+  </div>
+  <aside class="notes">Common error: choosing CMakeLists.txt because it is well known. Point back to the side-by-side slide. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="22:00">
+  <h1>Creating a Package</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span><code>ros2 pkg create</code> makes the folder and files for you. You choose the <b>build type</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col" style="gap:14px;justify-content:center"><div class="colhead f">Python (ament_python)</div><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:19px;line-height:27px;white-space:pre;overflow:hidden;text-align:left">$ cd ~/ros2_ws/src/
+$ ros2 pkg create my_py_pkg \
+    --build-type ament_python \
+    --dependencies rclpy</pre></div><div class="colhead f">C++ (ament_cmake)</div><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:19px;line-height:27px;white-space:pre;overflow:hidden;text-align:left">$ ros2 pkg create my_cpp_pkg \
+    --build-type ament_cmake \
+    --dependencies rclcpp</pre></div></div><div class="col" style="gap:12px;justify-content:center"><div class="box left f"><b>rclpy</b>: the Python library for ROS 2</div><div class="box left f"><b>rclcpp</b>: the C++ library for ROS 2</div><div class="callout f">Run it inside the <b>src</b> folder of your workspace</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, pp. 62–63 (the book writes it on one line)</div></div>
+  <aside class="notes">Here are the two commands from the book. The minimum is ros2 pkg create and a name. We add the build type: ament_python for Python, ament_cmake for C++. We also list a dependency: rclpy is the Python library every Python node uses, rclcpp is the C++ one. Dependencies can be added later too. You may see a warning about a missing license; the book says it can be ignored for now. Run the command from the src folder of the workspace.</aside>
+</section>
+
+<section class="slide" data-time="24:00">
+  <h1>Build and Source</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>After creating packages, <b>build</b> from the workspace root, then <b>source</b> the workspace.</span></div>
+  <div class="body ctr ">
+<div class="cols" style="column-gap:40px"><div class="col" style="justify-content:center;gap:14px"><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:17px;line-height:24px;white-space:pre;overflow:hidden;text-align:left">$ cd ~/ros2_ws/
+$ colcon build
+Starting &gt;&gt;&gt; my_cpp_pkg
+Starting &gt;&gt;&gt; my_py_pkg
+Finished &lt;&lt;&lt; my_py_pkg [1.60s]
+Finished &lt;&lt;&lt; my_cpp_pkg [3.46s]
+Summary: 2 packages finished</pre></div><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:19px;line-height:27px;white-space:pre;overflow:hidden;text-align:left">$ source ~/ros2_ws/install/setup.bash</pre></div></div><div class="col" style="justify-content:center;gap:14px"><div class="box left f"><b>colcon</b> is the ROS 2 build tool</div><div class="box left f">Look for <b>Finished &lt;&lt;&lt;</b>: the package built</div><div class="callout f">Build again after changing a node, and source again</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, pp. 61, 64 (PDF pp. 85, 89)</div></div>
+  <aside class="notes">Creating a package only makes folders. To use it we build. Go to the root of the workspace, not src, and run colcon build. A line that starts with Finished means that package was built. Then source the setup script in the install folder, so your terminal learns about the new packages. Build again every time you add or change a node. Workspaces get a full lecture later, so today we only use them lightly.</aside>
+</section>
+
+<section class="slide mcq" data-time="26:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q3</span>You created <code>my_cpp_pkg</code>. From which folder should you run <code>colcon build</code>?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt ok"><span class="k">A</span><span>The root folder of the workspace</span></div><div class="opt"><span class="k">B</span><span>The src folder of the workspace</span></div><div class="opt"><span class="k">C</span><span>Inside my_cpp_pkg/src</span></div><div class="opt"><span class="k">D</span><span>Any folder; it does not matter</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">Run <code>colcon build</code> from the <b>workspace root</b> (for example ~/ros2_ws). Running it elsewhere creates build, install and log folders in the wrong place.</div>
+  </div>
+  <aside class="notes">Link to the note on page 84 of the book about removing wrongly placed folders. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="28:00">
+  <h1>The ROS File System on Disk</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>The <b>file system</b> is how ROS code sits on disk: you write in <b>src</b>, colcon fills the rest.</span></div>
+  <div class="body ctr ">
+<div class="defn f">The <b>ROS file system</b> means the folders and files of packages that ROS tools use, on your disk.</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 300" width="1154" height="300"><defs></defs>
+  <g class="f"><rect x="10" y="0" width="1134" height="290" fill="none" stroke="#3F3F3F" stroke-width="2" stroke-dasharray="8 6"/><text x="26" y="28" font-size="20" fill="#3F3F3F">~/ros2_ws  (workspace)</text></g>
+  <g class="f"><rect x="50" y="90" width="250" height="110" fill="#DEEBF7" stroke="#1591DC" stroke-width="2.5"/><text x="175.0" y="143.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">src</text><text x="175.0" y="167.0" font-size="16" text-anchor="middle" fill="#3F3F3F">you write packages here</text></g>
+  <g class="f"><path d="M302 145 H500" stroke="#1591DC" stroke-width="3.5" marker-end="url(#ahb)"/><text x="400" y="132" font-size="20" font-weight="700" fill="#1591DC" text-anchor="middle">colcon build</text><circle r="8" fill="#1591DC"><animateMotion dur="2.4s" repeatCount="indefinite" path="M302 145 H500"/></circle></g>
+  <g class="f"><rect x="520" y="45" width="300" height="70" fill="#DEEBF7"/><text x="670.0" y="78.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">build</text><text x="670.0" y="102.0" font-size="16" text-anchor="middle" fill="#3F3F3F">intermediate files</text><rect x="520" y="125" width="300" height="70" fill="#DEEBF7"/><text x="670.0" y="158.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">log</text><text x="670.0" y="182.0" font-size="16" text-anchor="middle" fill="#3F3F3F">logs of each build</text><rect x="520" y="205" width="300" height="70" fill="#DEEBF7" stroke="#1591DC" stroke-width="2.5"/><text x="670.0" y="238.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">install</text><text x="670.0" y="262.0" font-size="16" text-anchor="middle" fill="#3F3F3F">nodes installed here</text></g>
+  <g class="f"><path d="M822 240 H900" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><text x="910" y="236" font-size="20" font-weight="700">source</text><text x="910" y="262" font-size="18" fill="#3F3F3F">install/setup.bash</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, pp. 59–61 (PDF pp. 84–85)</div></div>
+  <aside class="notes">Put it together. A workspace is just a folder with an src folder inside. You write your packages in src. When you run colcon build, three folders appear next to it: build for intermediate files, log for the build logs, and install, where your nodes are installed. Install is the important one. Then you source install setup.bash so the shell can find your packages. That is the ROS file system you work with day to day. Now we move to ROS 1.</aside>
+</section>
+
+<section class="slide" data-time="30:00">
+  <h1>ROS 1: Package and catkin</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span><span class="pill o" style="font-size:16px">ROS 1</span> Packages exist in ROS 1 too. They are built with the <b>catkin</b> build system.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 280" width="1154" height="280"><defs></defs>
+  <g class="f"><rect x="40" y="10" width="480" height="250" fill="#F2F2F2"/><text x="60" y="44" font-size="22" font-weight="700">ROS 1 catkin package</text></g><text xml:space="preserve" x="62" y="84" font-family="Menlo,Consolas,monospace" font-size="21" fill="#000">my_package/</text><text xml:space="preserve" x="62" y="124" font-family="Menlo,Consolas,monospace" font-size="21" fill="#D51C39">├── package.xml</text><text xml:space="preserve" x="62" y="164" font-family="Menlo,Consolas,monospace" font-size="21" fill="#1E4E79">├── CMakeLists.txt</text><text xml:space="preserve" x="62" y="204" font-family="Menlo,Consolas,monospace" font-size="21" fill="#3F3F3F">└── ...your code</text>
+  <g class="f"><text x="580" y="100" font-size="21" font-weight="700" fill="#D51C39">package.xml</text><text x="580" y="128" font-size="19" fill="#3F3F3F">the manifest: describes the package</text>
+  <text x="580" y="186" font-size="21" font-weight="700" fill="#1E4E79">CMakeLists.txt</text><text x="580" y="214" font-size="19" fill="#3F3F3F">the build script (CMake with catkin macros)</text></g></svg>
+  <div class="callout f"><b>catkin</b> is the official ROS 1 build system. ROS 2 uses <b>colcon</b> with ament (Lecture 4).</div></div>
+  </div>
+  <div class="fn"><div>ROS Wiki, “catkin/conceptual_overview”, wiki.ros.org/catkin/conceptual_overview</div></div>
+  <aside class="notes">In ROS 1 the idea of a package is the same: the smallest unit you build and share. A catkin package has two required files in its top folder: package.xml, the manifest, and CMakeLists.txt, the build script that calls catkin macros. Catkin is the ROS 1 build system; ROS 2 replaced it with colcon and ament, which we study in Lecture 4. Next: ROS 1 also grouped packages into bigger sets.</aside>
+</section>
+
+<section class="slide" data-time="33:00">
+  <h1>ROS 1: Stacks</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span><span class="pill o" style="font-size:16px">ROS 1</span> A <b>stack</b> was a collection of packages that belong together.</span></div>
+  <div class="body ctr ">
+<div class="defn f">A <b>stack</b> (older ROS 1) is a folder with a <b>stack.xml</b> file. Packages inside it are part of that stack.</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 250" width="1154" height="250"><defs></defs>
+  <g class="f"><rect x="150" y="5" width="854" height="240" fill="none" stroke="#1591DC" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="170" y="40" font-size="22" font-weight="700" fill="#1591DC">a stack  (contains stack.xml)</text></g>
+  <g class="f"><rect x="190" y="80" width="220" height="120" fill="#DEEBF7"/><text x="300.0" y="148.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">package A</text><rect x="467" y="80" width="220" height="120" fill="#DEEBF7"/><text x="577.0" y="148.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">package B</text><rect x="744" y="80" width="220" height="120" fill="#DEEBF7"/><text x="854.0" y="148.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">package C</text></g></svg>
+  <div class="callout f">One stack could be released and installed as <b>one unit</b>. Stacks could not contain other stacks.</div></div>
+  </div>
+  <div class="fn"><div>ROS Wiki, “Stacks”, wiki.ros.org/Stacks</div><div>ROS docs, catkin “stack.xml” and “Migrating from Fuerte catkin”, docs.ros.org</div></div>
+  <aside class="notes">A stack is a bigger unit than a package. In the older rosbuild days, a directory with a stack.xml file was a stack, and the packages inside it belonged to it. The reason was convenience: related packages could be released and installed together. Stacks could not contain other stacks. The wiki page notes that stacks were replaced. By what? Next slide.</aside>
+</section>
+
+<section class="slide" data-time="35:00">
+  <h1>ROS 1: Stacks Became Metapackages</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span><span class="pill o" style="font-size:16px">ROS 1</span> catkin dropped stacks. A <b>metapackage</b> now groups packages.</span></div>
+  <div class="body ctr ">
+<div class="defn f">A <b>metapackage</b> is a normal package that only lists other packages. It has no code of its own.</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><svg viewBox="0 0 1154 270" width="1154" height="270"><defs></defs>
+  <g class="f"><rect x="402" y="5" width="350" height="80" fill="#DEEBF7" stroke="#1591DC" stroke-width="2.5"/><text x="577.0" y="43.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">metapackage</text><text x="577.0" y="67.0" font-size="16" text-anchor="middle" fill="#3F3F3F">package.xml only</text></g>
+  <g class="f"><path d="M520 87 L300 180" stroke="#1591DC" stroke-width="3" marker-end="url(#ahb)"/><path d="M577 87 V180" stroke="#1591DC" stroke-width="3" marker-end="url(#ahb)"/><path d="M634 87 L854 180" stroke="#1591DC" stroke-width="3" marker-end="url(#ahb)"/>
+  <text x="690" y="128" font-size="20" fill="#1591DC">run-time</text><text x="690" y="152" font-size="20" fill="#1591DC">dependency</text></g>
+  <g class="f"><rect x="150" y="185" width="220" height="70" fill="#DEEBF7"/><text x="260.0" y="228.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">package A</text><rect x="467" y="185" width="220" height="70" fill="#DEEBF7"/><text x="577.0" y="228.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">package B</text><rect x="784" y="185" width="220" height="70" fill="#DEEBF7"/><text x="894.0" y="228.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">package C</text></g></svg></div>
+  </div>
+  <div class="fn"><div>ROS Wiki, “Stacks”, wiki.ros.org/Stacks</div><div>ROS Wiki, “catkin/conceptual_overview”, wiki.ros.org/catkin/conceptual_overview</div></div>
+  <aside class="notes">In catkin, which came with ROS Groovy, the stack idea was dropped. Instead the grouping is a metapackage. A metapackage is a normal package, marked as a metapackage in its package.xml. It installs no code of its own; it only names other packages as run-time dependencies. So if you install the metapackage, you get the packages it lists. Many old stacks became metapackages for backward compatibility. How about ROS 2?</aside>
+</section>
+
+<section class="slide mcq" data-time="37:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q4</span>In ROS 1, what replaced the <b>stack</b> when catkin was introduced?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>The workspace</span></div><div class="opt"><span class="k">B</span><span>The node</span></div><div class="opt"><span class="k">C</span><span>The launch file</span></div><div class="opt ok"><span class="k">D</span><span>The metapackage</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">A <b>metapackage</b> groups packages as run-time dependencies. It has a package.xml but no code of its own. A workspace is a folder, a node is a program and a launch file starts nodes.</div>
+  </div>
+  <aside class="notes">Ask what a stack was before revealing. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="39:00">
+  <h1>ROS 2: No Stacks</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS 2 has <b>no stacks</b>. It uses packages, and metapackages to group them.</span></div>
+  <div class="body ctr ">
+<div class="cols"><div class="col" style="justify-content:center;gap:14px"><div class="colhead f">One command, many packages</div><div class="f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:19px;line-height:27px;white-space:pre;overflow:hidden;text-align:left">$ sudo apt install \
+   ros-${ROS_DISTRO}-navigation2</pre></div><div class="box left f"><b>navigation2</b> is a meta-package: it installs the packages Nav2 needs</div></div><div class="col" style="justify-content:center;gap:14px"><div class="colhead f">Idea</div><div class="box left f">Unit to build and share: <b>package</b></div><div class="box left f">Group of packages: <b>metapackage</b></div><div class="callout f">The stack.xml file is gone. Everything uses <b>package.xml</b>.</div></div></div>
+  </div>
+  <div class="fn"><div>Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 10 (Nav2 install, PDF p. 310)</div><div>ROS Wiki, “Stacks”, wiki.ros.org/Stacks</div></div>
+  <aside class="notes">ROS 2 keeps packages and metapackages and has no stacks. A real example: the Nav2 navigation system. One apt install command for the navigation2 meta-package installs the packages it needs. You will meet Nav2 near the end of the course. In ROS 2 every package, including a metapackage, is described by a package.xml; there is no stack.xml. Let us compare ROS 1 and ROS 2 in a table.</aside>
+</section>
+
+<section class="slide" data-time="41:00">
+  <h1>ROS 1 vs ROS 2: Grouping Code</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>The idea of a package stayed. The idea of a stack did not.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px"><table class="rt blue" style="font-size:22px"><tr><th></th><th>ROS 1</th><th>ROS 2</th></tr><tr class="f"><td class="l"><b>Basic unit</b></td><td>Package</td><td>Package</td></tr><tr class="f"><td class="l"><b>Required file</b></td><td>package.xml (+ CMakeLists.txt)</td><td>package.xml in every package</td></tr><tr class="f"><td class="l"><b>Build tool</b></td><td>catkin</td><td>colcon (ament)</td></tr><tr class="f"><td class="l"><b>Group of packages</b></td><td>Stack, then metapackage</td><td>Metapackage</td></tr><tr class="f"><td class="l"><b>Stack file</b></td><td>stack.xml (old)</td><td>none</td></tr></table></div>
+  </div>
+  <div class="fn"><div>ROS Wiki, “Stacks”, wiki.ros.org/Stacks; ROS Wiki, “catkin/conceptual_overview”, wiki.ros.org/catkin/conceptual_overview</div><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, pp. 62–64</div></div>
+  <aside class="notes">Read the table row by row. The package is the basic unit in both. package.xml is required in ROS 2 packages, and catkin packages also use package.xml together with CMakeLists.txt. The build tools differ: catkin in ROS 1, colcon with ament in ROS 2; we cover both in the next lecture. For grouping, ROS 1 first had stacks, then metapackages; ROS 2 has metapackages only. Last, a quick check.</aside>
+</section>
+
+<section class="slide mcq" data-time="44:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q5</span>Which statement about ROS 2 is correct?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>It groups packages in stacks with a stack.xml file</span></div><div class="opt"><span class="k">B</span><span>Python packages use CMakeLists.txt as build script</span></div><div class="opt ok"><span class="k">C</span><span>A node lives inside a package, and a metapackage can group packages</span></div><div class="opt"><span class="k">D</span><span>Nodes can exist outside any package</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">Every node lives in a package, and metapackages group packages (for example <b>navigation2</b>). Stacks and stack.xml belong to older ROS 1. CMakeLists.txt is for C++ (ament_cmake) packages.</div>
+  </div>
+  <aside class="notes">Review each wrong option and name the lecture slide that refutes it. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="46:00">
+  <h1>Summary</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>package</b> is the unit of ROS code. ROS 1 also had <b>stacks</b>.</span></div>
+  <div class="body ctr ">
+<table class="rt blue" style="font-size:22px"><tr><th class="l" style="width:300px">Term</th><th class="l">One line</th></tr><tr><td class="l"><b>Package</b></td><td class="l">Independent sub-part of an application; every node lives in one</td></tr><tr><td class="l"><b>package.xml</b></td><td class="l">Required in every ROS 2 package</td></tr><tr><td class="l"><b>ament_python / ament_cmake</b></td><td class="l">Build types for Python / C++ packages</td></tr><tr><td class="l"><b>ros2 pkg create</b></td><td class="l">Creates a package inside the workspace src</td></tr><tr><td class="l"><b>src, build, install, log</b></td><td class="l">Workspace folders; nodes are installed in install</td></tr><tr><td class="l"><b>Stack (ROS 1)</b></td><td class="l">Collection of packages with stack.xml; replaced by metapackages</td></tr><tr><td class="l"><b>Metapackage</b></td><td class="l">Package that only groups other packages</td></tr></table><div class="callout f" style="margin-top:12px"><b>Next lecture:</b> package.xml, CMakeLists.txt and the catkin and colcon build systems.</div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, pp. 59–64</div><div>ROS Wiki, “Stacks”, wiki.ros.org/Stacks</div></div>
+  <aside class="notes">To summarise: a package is the unit of organisation, building and sharing; every node lives in one. Python and C++ packages differ in layout but both need package.xml. We create packages with ros2 pkg create inside src, then build with colcon and source the install folder. ROS 1 grouped packages with stacks, later replaced by metapackages. Next lecture we open package.xml and CMakeLists.txt and study catkin, colcon and ament.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<script src="deck/vendor/katex/katex.min.js"></script>
+<script src="deck/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="deck/deck.js"></script>
+</body>
+</html>

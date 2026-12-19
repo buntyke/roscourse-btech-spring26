@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ROS Lecture 5</title>
+<link rel="stylesheet" href="deck/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="deck/deck.css">
+</head>
+<body>
+<!-- Controls: arrows or space = next; F = full screen; N = speaker notes; A = show all builds; 1-4 = pick an answer on quiz slides.
+     Open with ?all to show every build (used for the PDF). -->
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="arm" viewBox="0 0 100 100">
+      <rect x="18" y="84" width="46" height="10" rx="2" fill="currentColor"/>
+      <path d="M41 84 L41 60 L66 34" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="41" cy="60" r="7" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <circle cx="66" cy="34" r="6" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <path d="M66 34 L82 22 M76 14 L86 22 L80 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cam" viewBox="0 0 100 100">
+      <rect x="8" y="28" width="84" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="7"/>
+      <path d="M34 28 L40 16 L60 16 L66 28" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+      <circle cx="50" cy="57" r="16" fill="none" stroke="currentColor" stroke-width="7"/>
+    </symbol>
+    <symbol id="chip" viewBox="0 0 100 100">
+      <rect x="18" y="18" width="64" height="64" rx="6" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M32 8v10M50 8v10M68 8v10M32 82v10M50 82v10M68 82v10M8 32h10M8 50h10M8 68h10M82 32h10M82 50h10M82 68h10" stroke="currentColor" stroke-width="5"/>
+    </symbol>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3F3F3F"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1591DC"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D51C39"/></marker>
+  </defs>
+</svg>
+<div id="deck" data-footer="VNR VJIET  ·  Robot Operating System  ·  Lecture 5">
+
+<section class="slide title" data-time="0:00">
+  <div class="org">VNR Vignana Jyothi Institute of Engineering and Technology, Hyderabad</div>
+  <div class="ttl">Workspaces and<br>Environment Variables</div>
+  <div class="sub">Robot Operating System · Unit I · Lecture 5</div>
+  <div class="date">AY 2026</div>
+  <div class="who">B.Tech IV Semester · Course 25PC1RA203</div>
+  <svg class="hero" viewBox="0 0 330 470">
+    <g fill="#DEEBF7" stroke="#1E4E79" stroke-width="4"><circle cx="70" cy="80" r="34"/><circle cx="250" cy="130" r="34"/><circle cx="90" cy="240" r="34"/></g>
+    <path d="M100 90 L220 125 M80 112 L88 205 M120 235 L222 150" stroke="#4BB8FA" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" class="flowing" fill="none"/>
+    <use href="#arm" x="150" y="290" width="170" height="170" style="color:#1E4E79"/>
+  </svg>
+  <aside class="notes">Welcome to Lecture 5.</aside>
+</section>
+
+<section class="slide" data-time="2:00">
+  <h1>Today in Four Steps</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>By the end of this lecture you can explain <b>what a workspace is</b> and <b>why a shell must source it</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 300" width="1154" height="300">
+<g class="f"><circle cx="145" cy="150" r="30" fill="#1E4E79"/><text x="145" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">1</text><text x="145" y="222" font-size="22" font-weight="700" text-anchor="middle">Workspace</text><text x="145" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">src, build, install, log</text></g>
+<g class="f"><path class="draw" pathLength="1" d="M172 150 L404 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="432" cy="150" r="30" fill="#3F3F3F"/><text x="432" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">2</text><text x="432" y="222" font-size="22" font-weight="700" text-anchor="middle">Underlay, overlay</text><text x="432" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">workspaces stacked</text></g>
+<g class="f"><path class="draw" pathLength="1" d="M459 150 L691 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="719" cy="150" r="30" fill="#1591DC"/><text x="719" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">3</text><text x="719" y="222" font-size="22" font-weight="700" text-anchor="middle">Environment variables</text><text x="719" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">and sourcing</text></g>
+<g class="f"><path class="draw" pathLength="1" d="M746 150 L978 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="1006" cy="150" r="30" fill="#D51C39"/><text x="1006" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">4</text><text x="1006" y="222" font-size="22" font-weight="700" text-anchor="middle">ROS 1 and Unit I</text><text x="1006" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">catkin, review</text></g></svg></div>
+  </div>
+  
+  <aside class="notes">This is the last lecture of Unit I. Last time we learned how colcon builds packages. Today we answer two practical questions: where does the build go, and why can the terminal not run it yet? We finish with a review of the whole unit.</aside>
+</section>
+
+<section class="slide" data-time="4:00">
+  <h1>Recap: Build Turns Source into a Program</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>In Lecture 4, <b>colcon</b> built packages. A build needs <b>somewhere to live</b>: that place is the workspace.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 300" width="1154" height="300">
+<g class="f"><rect x="40" y="80" width="260" height="120" fill="#F2F2F2"/><text x="170.0" y="138.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Source code</text><text x="170.0" y="162.0" font-size="16" text-anchor="middle" fill="#3F3F3F">your .py / .cpp files</text></g>
+<g class="f"><path d="M304 140 H414" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="418" y="80" width="260" height="120" fill="#DEEBF7"/><text x="548.0" y="138.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">colcon build</text><text x="548.0" y="162.0" font-size="16" text-anchor="middle" fill="#3F3F3F">Lecture 4</text><path d="M682 140 H792" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="796" y="80" width="300" height="120" fill="#DEEBF7"/><text x="946.0" y="138.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Runnable nodes</text><text x="946.0" y="162.0" font-size="16" text-anchor="middle" fill="#3F3F3F">ready to start</text></g>
+<g class="f"><text x="577" y="262" font-size="22" font-weight="700" fill="#D51C39" text-anchor="middle">But where do the results go? And how does the shell find them?</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4</div></div>
+  <aside class="notes">Quick recap: source code goes in, colcon builds it, and we get runnable nodes. Two questions are left open. First, in which folder do the results go? Second, how does the terminal find them? The folder is the workspace, so we start there.</aside>
+</section>
+
+<section class="slide" data-time="6:00">
+  <h1>What Is a Workspace?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>workspace</b> is a folder organised in a fixed way, where you create and build your packages.</span></div>
+  <div class="body ctr ">
+<div class="cols w40" style="column-gap:50px"><div class="col" style="justify-content:center;gap:18px">
+<div class="defn f"><b>Workspace</b>: a folder organisation in which you create and build packages. Your whole ROS 2 application lives inside it.</div>
+<div class="box f">Name is free. Best practice: one workspace per robot, e.g. <b>abc_v3_ws</b></div></div>
+<div class="col" style="justify-content:center"><svg viewBox="0 0 560 360" width="560" height="360">
+<g class="f"><path d="M40 60 H110 L125 40 H260 V300 H40 Z" fill="#DEEBF7" stroke="#1E4E79" stroke-width="3"/><text x="150" y="90" font-size="24" font-weight="700" text-anchor="middle">ros2_ws</text></g>
+<g class="f"><rect x="70" y="120" width="150" height="50" fill="#fff" stroke="#1E4E79" stroke-width="2"/><text x="145" y="154" font-size="22" text-anchor="middle">src</text></g>
+<g class="f"><path d="M290 160 H370" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><text x="450" y="150" font-size="20" font-weight="700" text-anchor="middle">packages</text><text x="450" y="178" font-size="20" font-weight="700" text-anchor="middle">go here</text></g></svg></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, pp. 83-84</div></div>
+  <aside class="notes">The book defines a workspace as nothing more than a folder organisation. Your packages and your whole application live inside it. The name does not matter to ROS. A good habit is one workspace per application or robot, for example abc_v3_ws. Next, what is inside after we build.</aside>
+</section>
+
+<section class="slide" data-time="8:00">
+  <h1>Inside a Built Workspace</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>You write only in <b>src</b>. <b>colcon build</b> creates three more folders.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 380" width="1154" height="380">
+<g class="f"><g><rect x="20" y="130" width="200" height="110" fill="#F2F2F2"/><text x="120.0" y="183.0" font-size="24" font-weight="700" text-anchor="middle">src</text><text x="120.0" y="209.0" font-size="16" fill="#3F3F3F" text-anchor="middle">your packages</text></g></g>
+<g class="f"><path d="M224 185 H330" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="334" y="150" width="200" height="70" fill="#1E4E79"/><text x="434.0" y="193.0" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">colcon build</text><circle r="8" fill="#1591DC"><animateMotion dur="1.6s" repeatCount="indefinite" path="M224 185 H330"/></circle></g>
+<g class="f"><path d="M538 170 L680 70" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><g><rect x="684" y="20" width="230" height="100" fill="#DEEBF7"/><text x="799.0" y="68.0" font-size="24" font-weight="700" text-anchor="middle">build</text><text x="799.0" y="94.0" font-size="16" fill="#3F3F3F" text-anchor="middle">intermediate files</text></g><text x="940" y="76" font-size="18" fill="#3F3F3F">temporary</text></g>
+<g class="f"><path d="M538 185 H680" stroke="#1591DC" stroke-width="4" marker-end="url(#ahb)"/><g><rect x="684" y="140" width="230" height="100" fill="#BFE3F9"/><text x="799.0" y="188.0" font-size="24" font-weight="700" text-anchor="middle">install</text><text x="799.0" y="214.0" font-size="16" fill="#3F3F3F" text-anchor="middle">your nodes end up here</text></g><text x="940" y="196" font-size="18" fill="#1591DC" font-weight="700">most important</text><circle r="8" fill="#1591DC"><animateMotion dur="1.6s" repeatCount="indefinite" path="M538 185 H680"/></circle></g>
+<g class="f"><path d="M538 200 L680 300" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><g><rect x="684" y="260" width="230" height="100" fill="#DEEBF7"/><text x="799.0" y="308.0" font-size="24" font-weight="700" text-anchor="middle">log</text><text x="799.0" y="334.0" font-size="16" fill="#3F3F3F" text-anchor="middle">logs of each build</text></g></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 84</div></div>
+  <aside class="notes">After colcon build, the workspace root holds build, install, log, and your src. Build holds intermediate files needed for the overall build. Log holds the logs of each build. Install is the important one: your nodes are installed there. Run colcon build from the workspace root only. Next: stacking workspaces.</aside>
+</section>
+
+<section class="slide mcq" data-time="11:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q1</span>Which folder of a built workspace holds the <b>installed nodes</b> you will run?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>src</span></div><div class="opt"><span class="k">B</span><span>build</span></div><div class="opt ok"><span class="k">C</span><span>install</span></div><div class="opt"><span class="k">D</span><span>log</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>install</b>. src holds your code, build holds intermediate files, and log holds the build logs.</div>
+  </div>
+  <aside class="notes">Answer is C. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="13:00">
+  <h1>Underlay and Overlay</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Workspaces can be <b>stacked</b>. The base is the <b>underlay</b>; your workspace on top is the <b>overlay</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col" style="justify-content:center"><svg viewBox="0 0 640 360" width="640" height="360">
+<g class="f"><rect x="40" y="220" width="420" height="100" fill="#D9D9D9"/><text x="250" y="262" font-size="24" font-weight="700" text-anchor="middle">/opt/ros/jazzy</text><text x="250" y="292" font-size="18" fill="#3F3F3F" text-anchor="middle">main ROS 2 install = underlay</text></g>
+<g class="f"><rect x="40" y="90" width="420" height="100" fill="#BFE3F9" stroke="#1591DC" stroke-width="3"/><text x="250" y="132" font-size="24" font-weight="700" text-anchor="middle">~/ros2_ws</text><text x="250" y="162" font-size="18" fill="#3F3F3F" text-anchor="middle">your workspace = overlay</text></g>
+<g class="f"><path d="M250 214 V196" stroke="#1591DC" stroke-width="4" marker-end="url(#ahb)"/><text x="480" y="148" font-size="20" font-weight="700" fill="#1591DC">wins</text><text x="480" y="276" font-size="20" fill="#3F3F3F">dependencies</text></g></svg></div>
+<div class="col" style="justify-content:center;gap:16px">
+<div class="defn f"><b>Underlay</b>: the base workspace (the ROS 2 install). <b>Overlay</b>: a workspace on top.</div>
+<div class="callout f">Same package in both? The <b>overlay wins</b>.</div></div></div>
+  </div>
+  <div class="fn"><div>ROS 2 Documentation (Jazzy), &ldquo;Creating a workspace&rdquo;, docs.ros.org</div><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 85</div></div>
+  <aside class="notes">We always have at least two layers. The base is the global ROS 2 installation, called the underlay. Our workspace is the overlay. Official docs say packages in the overlay override the same packages in the underlay, and the underlay must supply the dependencies of the overlay. That is why the order of sourcing matters, which we see soon.</aside>
+</section>
+
+<section class="slide" data-time="15:00">
+  <h1>Creating a Workspace</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Two folders are all it takes: a <b>workspace root</b> and an <b>src</b> folder inside it.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col f" style="justify-content:center"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:24px;line-height:34px;white-space:pre;overflow:hidden;text-align:left">$ cd
+$ mkdir ros2_ws
+$ cd ros2_ws/
+$ mkdir src</pre></div>
+<div class="col" style="justify-content:center;gap:16px">
+<div class="box left f">1. <b>cd</b> goes to your home directory</div>
+<div class="box left f">2. <b>mkdir ros2_ws</b> makes the root</div>
+<div class="box left f">3. <b>mkdir src</b> makes the code folder</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 84</div></div>
+  <aside class="notes">This is everything the book does. Go to the home directory, make ros2_ws, enter it, and make src. To set up a new workspace you just create a directory and an src directory inside it. Now we build it.</aside>
+</section>
+
+<section class="slide" data-time="17:00">
+  <h1>Building the Workspace</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Run <b>colcon build</b> from the <b>workspace root</b>, never from another folder.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col f" style="justify-content:center"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:21px;line-height:30px;white-space:pre;overflow:hidden;text-align:left">$ cd ~/ros2_ws/
+$ colcon build
+Summary: 0 packages finished [0.73s]
+$ ls
+build  install  log  src</pre></div>
+<div class="col" style="justify-content:center;gap:16px">
+<div class="box left f">Even an <b>empty</b> workspace builds</div>
+<div class="callout warn f">Built in the wrong folder? Delete the new <b>build, install, log</b> there and build again from the root.</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 84</div></div>
+  <aside class="notes">The book builds the workspace even though it is empty: zero packages finished, but three new folders appear. The warning matters in practice. If you run colcon build inside src or a package, you get stray build, install and log folders there. Remove them and rebuild from the root.</aside>
+</section>
+
+<section class="slide mcq" data-time="19:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q2</span>You ran <b>colcon build</b> inside a package folder by mistake. What is the right fix?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>Nothing; the build works anywhere</span></div><div class="opt ok"><span class="k">B</span><span>Delete the new build, install and log folders, then build again from the workspace root</span></div><div class="opt"><span class="k">C</span><span>Rename the package folder</span></div><div class="opt"><span class="k">D</span><span>Reinstall ROS 2</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">colcon build must run at the <b>workspace root</b>. Remove the stray folders and rebuild from the root.</div>
+  </div>
+  <aside class="notes">Answer is B. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="22:00">
+  <h1>A Built Workspace Is Not Yet Usable</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>The files exist in <b>install</b>, but your terminal does not <b>know</b> they exist.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 330" width="1154" height="330">
+<g class="f"><rect x="30" y="60" width="300" height="190" fill="#DEEBF7"/><text x="180" y="110" font-size="24" font-weight="700" text-anchor="middle">Terminal (shell)</text><text x="180" y="145" font-size="18" fill="#3F3F3F" text-anchor="middle">knows only what its</text><text x="180" y="170" font-size="18" fill="#3F3F3F" text-anchor="middle">environment tells it</text></g>
+<g class="f"><rect x="700" y="60" width="420" height="190" fill="#F2F2F2"/><text x="910" y="110" font-size="24" font-weight="700" text-anchor="middle">~/ros2_ws/install</text><text x="910" y="145" font-size="18" fill="#3F3F3F" text-anchor="middle">your nodes are here</text><text x="910" y="170" font-size="18" fill="#3F3F3F" text-anchor="middle">but nobody told the shell</text></g>
+<g class="f"><path d="M334 155 H690" stroke="#D51C39" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#ahr)"/><text x="512" y="135" font-size="22" font-weight="700" fill="#D51C39" text-anchor="middle">cannot find it</text></g>
+<g class="f"><text x="577" y="300" font-size="22" font-weight="700" fill="#1E4E79" text-anchor="middle">Fix: tell the shell, by <tspan fill="#1591DC">sourcing</tspan> setup.bash</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 85</div></div>
+  <aside class="notes">After the build the nodes sit in install, but the terminal session does not know about them. The book says every time you build your workspace you have to source it so that the environment, the session you are in, knows about the new changes. To understand sourcing we need one idea first: environment variables.</aside>
+</section>
+
+<section class="slide" data-time="24:00">
+  <h1>What Is an Environment Variable?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>An <b>environment variable</b> is a named setting that every program started from the shell can read.</span></div>
+  <div class="body ctr ">
+<div class="cols w40" style="column-gap:50px"><div class="col" style="justify-content:center;gap:16px">
+<div class="defn f"><b>Environment variable</b>: a <b>name = value</b> pair kept by the shell for the programs it starts.</div>
+<div class="box f">Example: <b>PATH</b> lists folders where the shell looks for commands</div></div>
+<div class="col" style="justify-content:center"><svg viewBox="0 0 580 340" width="580" height="340">
+<g class="f"><rect x="20" y="20" width="540" height="70" fill="#F2F2F2"/><text x="40" y="52" font-size="19" font-family="Menlo,monospace">PATH=/usr/local/bin:/usr/bin:/bin</text><text x="40" y="78" font-size="16" fill="#3F3F3F">three folders, separated by a colon</text></g>
+<g class="f"><rect x="20" y="130" width="160" height="60" fill="#DEEBF7"/><text x="100" y="168" font-size="22" font-weight="700" text-anchor="middle">type: ls</text><path d="M184 160 H240" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="244" y="110" width="316" height="100" fill="#fff" stroke="#1591DC" stroke-width="2"/><text x="402" y="145" font-size="18" text-anchor="middle">shell searches each</text><text x="402" y="172" font-size="18" text-anchor="middle">PATH folder for "ls"</text></g>
+<g class="f"><text x="290" y="270" font-size="20" font-weight="700" fill="#1E4E79" text-anchor="middle">Not in PATH = "command not found"</text></g></svg></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 85 (sourcing /opt/ros/jazzy/setup.bash)</div></div>
+  <aside class="notes">Start with something that has nothing to do with ROS. When you type ls, how does the shell know where the program is? It reads the environment variable PATH, a list of folders separated by colons, and searches each one. If the program is in none of them, you get command not found. ROS works the same way: it needs the shell to know where its files are.</aside>
+</section>
+
+<section class="slide" data-time="26:00">
+  <h1>Sourcing: Updating the Shell</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span><b>source setup.bash</b> runs a script <b>inside your current shell</b>, so it adds ROS 2 locations to the shell environment.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 360" width="1154" height="360">
+<g><rect x="20" y="40" width="380" height="230" fill="#F2F2F2"/><text x="210" y="80" font-size="24" font-weight="700" text-anchor="middle">Shell before</text><text x="210" y="130" font-size="19" fill="#3F3F3F" text-anchor="middle">ROS 2 files: unknown</text><text x="210" y="165" font-size="19" fill="#3F3F3F" text-anchor="middle">workspace: unknown</text></g>
+<g class="f"><circle r="8" fill="#1591DC"><animateMotion dur="1.8s" repeatCount="indefinite" path="M404 155 H750"/></circle><path d="M404 155 H454" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="458" y="120" width="238" height="70" fill="#1E4E79"/><text x="577" y="148" font-size="17" fill="#fff" text-anchor="middle" font-family="Menlo,monospace">source ~/ros2_ws/</text><text x="577" y="172" font-size="17" fill="#fff" text-anchor="middle" font-family="Menlo,monospace">install/setup.bash</text><path d="M700 155 H750" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/></g>
+<g class="f"><rect x="754" y="40" width="380" height="230" fill="#BFE3F9" stroke="#1591DC" stroke-width="3"/><text x="944" y="80" font-size="24" font-weight="700" text-anchor="middle">Shell after</text><text x="944" y="130" font-size="19" text-anchor="middle">ROS 2 files: known</text><text x="944" y="165" font-size="19" text-anchor="middle">workspace: known</text><text x="944" y="235" font-size="19" font-weight="700" fill="#1E4E79" text-anchor="middle">ros2 run can find your nodes</text></g>
+<g class="f"><text x="577" y="320" font-size="20" fill="#D51C39" font-weight="700" text-anchor="middle">It only changes THIS terminal. A new terminal starts empty again.</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 85</div></div>
+  <aside class="notes">Sourcing means running the setup script in the current shell, so the environment variables it sets stay in this session. After sourcing, the shell knows the new workspace. The book says if you rebuild in an already sourced environment you must source again, or source .bashrc, or open a new terminal. Note the change lives only in that one terminal. That motivates the next slide.</aside>
+</section>
+
+<section class="slide mcq" data-time="28:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q3</span>You open a <b>new terminal</b> after sourcing in an old one. The workspace is not found. Why?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>The build failed</span></div><div class="opt ok"><span class="k">B</span><span>Sourcing changes only the shell it was run in</span></div><div class="opt"><span class="k">C</span><span>ROS 2 is uninstalled</span></div><div class="opt"><span class="k">D</span><span>install folder is empty</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">Environment changes live <b>inside one shell session</b>. Each new terminal must source again, or do it automatically via <b>~/.bashrc</b>.</div>
+  </div>
+  <aside class="notes">Answer is B. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="30:00">
+  <h1>The .bashrc Habit</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span><b>~/.bashrc</b> runs in every new terminal. Put the two <b>source</b> lines there, in the right order.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col f" style="justify-content:center"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:22px;line-height:31px;white-space:pre;overflow:hidden;text-align:left">source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash</pre></div>
+<div class="col" style="justify-content:center;gap:16px">
+<div class="box left f"><b>1st</b>: global ROS 2 (underlay)</div>
+<div class="box left f"><b>2nd</b>: your workspace (overlay)</div>
+<div class="callout warn f">Order matters. Never the reverse.</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, p. 85</div></div>
+  <aside class="notes">The book adds both lines to .bashrc so every new terminal is ready. The order is very important: the global ROS 2 installation first, then your workspace. This is exactly the underlay then overlay idea. Note the book also says to source again after rebuilding.</aside>
+</section>
+
+<section class="slide" data-time="33:00">
+  <h1>ROS 2 Environment Variables</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Besides sourcing, a few <b>variables</b> configure how ROS 2 behaves.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px"><table class="rt" style="font-size:20px"><tr><th>Variable</th><th>What it controls</th></tr>
+<tr class="f"><th class="l">ROS_DOMAIN_ID</th><td class="l">Which group of nodes can find each other. Default <b>0</b></td></tr>
+<tr class="f"><th class="l">RMW_IMPLEMENTATION</th><td class="l">Which middleware: rmw_fastrtps_cpp, rmw_cyclonedds_cpp, rmw_zenoh_cpp</td></tr>
+<tr class="f"><th class="l">ROS_DISTRO</th><td class="l">Name of the sourced distribution, e.g. <b>jazzy</b></td></tr></table>
+<div class="callout soft f">Set in <b>~/.bashrc</b> with <b>export</b>, like the source lines</div></div>
+  </div>
+  <div class="fn"><div>Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 3, pp. 144-145</div><div>ROS 2 Documentation (Jazzy), &ldquo;Configuring environment&rdquo;, docs.ros.org</div></div>
+  <aside class="notes">The reference book lists these. RMW_IMPLEMENTATION chooses the middleware: Fast DDS, Cyclone DDS or Zenoh. ROS_DOMAIN_ID isolates groups of nodes; the default is 0. ROS_DISTRO is set when you source the install and holds the distribution name, jazzy for us. [ROS_DISTRO is from the official docs, not from the cited pages.] Next we look at ROS_DOMAIN_ID closely.</aside>
+</section>
+
+<section class="slide" data-time="35:00">
+  <h1>ROS_DOMAIN_ID: Separate Robots on One Network</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Nodes with the <b>same ID</b> find each other. Nodes with <b>different IDs</b> cannot talk.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 330" width="1154" height="330">
+<g class="f"><rect x="40" y="30" width="480" height="210" fill="#DEEBF7" stroke="#1E4E79" stroke-width="2"/><text x="280" y="62" font-size="22" font-weight="700" text-anchor="middle">ROS_DOMAIN_ID=10  (robot A)</text><rect x="80" y="100" width="160" height="90" fill="#fff"/><text x="160.0" y="153.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node 1</text><rect x="320" y="100" width="160" height="90" fill="#fff"/><text x="400.0" y="153.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node 2</text><path d="M244 145 H316" stroke="#1591DC" stroke-width="3" marker-end="url(#ahb)"/><circle r="8" fill="#1591DC"><animateMotion dur="1.4s" repeatCount="indefinite" path="M244 145 H316"/></circle></g>
+<g class="f"><rect x="630" y="30" width="480" height="210" fill="#F2F2F2" stroke="#3F3F3F" stroke-width="2"/><text x="870" y="62" font-size="22" font-weight="700" text-anchor="middle">ROS_DOMAIN_ID=0  (robot B)</text><rect x="670" y="100" width="160" height="90" fill="#fff"/><text x="750.0" y="153.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node 3</text><rect x="910" y="100" width="160" height="90" fill="#fff"/><text x="990.0" y="153.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Node 4</text><path d="M834 145 H906" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/></g>
+<g class="f"><path d="M524 135 H626" stroke="#D51C39" stroke-width="4" stroke-dasharray="8 8"/><text x="575" y="122" font-size="26" fill="#D51C39" font-weight="700" text-anchor="middle">&#10005;</text><text x="577" y="290" font-size="20" fill="#1E4E79" font-weight="700" text-anchor="middle">Set with: echo "export ROS_DOMAIN_ID=10" &gt;&gt; ~/.bashrc</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 3, pp. 144-146</div></div>
+  <aside class="notes">This links back to Lecture 1, on discovery. ROS 2 nodes find each other automatically, with no master. The domain ID decides which nodes discover each other. With several robots on one network, give each its own ID. The book sets 10 by appending an export line to .bashrc. The default is 0.</aside>
+</section>
+
+<section class="slide mcq" data-time="37:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q4</span>Two robots share one Wi-Fi network and their nodes <b>interfere</b>. Which setting separates them?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt ok"><span class="k">A</span><span>Different ROS_DOMAIN_ID values</span></div><div class="opt"><span class="k">B</span><span>Different workspace names</span></div><div class="opt"><span class="k">C</span><span>Different .bashrc folders</span></div><div class="opt"><span class="k">D</span><span>Sourcing order</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>ROS_DOMAIN_ID</b> isolates groups of nodes. The workspace name does not affect the application.</div>
+  </div>
+  <aside class="notes">Answer is A. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="39:00">
+  <h1>ROS 1: The catkin Workspace</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS 1 workspaces use <b>catkin</b>. The idea is the same, but the folders are named differently.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col" style="justify-content:center"><table class="rt" style="font-size:20px"><tr><th></th><th>ROS 2 (colcon)</th><th class="blue">ROS 1 (catkin)</th></tr>
+<tr class="f"><th class="l">Code</th><td>src</td><td>src</td></tr>
+<tr class="f"><th class="l">Intermediate</th><td>build</td><td>build</td></tr>
+<tr class="f"><th class="l">Result</th><td>install</td><td>devel</td></tr>
+<tr class="f"><th class="l">Logs</th><td>log</td><td>&ndash;</td></tr>
+<tr class="f"><th class="l">Source</th><td>install/setup.bash</td><td>devel/setup.bash</td></tr></table></div>
+<div class="col" style="justify-content:center;gap:16px">
+<div class="callout f"><b>ROS 1</b>: <b>devel</b> is the &ldquo;development space&rdquo;; it holds the setup scripts</div></div></div>
+  </div>
+  <div class="fn"><div>ROS Wiki, &ldquo;catkin/workspaces&rdquo;, wiki.ros.org/catkin/workspaces</div></div>
+  <aside class="notes">In ROS 1 the workspace has src, build and devel. Devel plays the role of install: you source devel/setup.bash after building with catkin_make. There is no separate log folder in the layout the wiki shows. Students should know both names for the exam.</aside>
+</section>
+
+<section class="slide" data-time="41:00">
+  <h1>ROS 1 Environment Variables</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>ROS 1 needs variables that tell nodes <b>where the master is</b> and <b>where packages are</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px"><table class="rt" style="font-size:20px"><tr><th>ROS 1 variable</th><th>Meaning</th></tr>
+<tr class="f"><th class="l">ROS_MASTER_URI</th><td class="l">Where nodes find the <b>master</b> (Lecture 1)</td></tr>
+<tr class="f"><th class="l">ROS_PACKAGE_PATH</th><td class="l">Ordered list of folders searched for packages; first match wins</td></tr>
+<tr class="f"><th class="l">ROS_ROOT</th><td class="l">Where the ROS core packages are installed</td></tr></table>
+<div class="callout soft f">ROS 2 has <b>no master</b>, so it has <b>no ROS_MASTER_URI</b>. ROS_DOMAIN_ID takes its place for grouping.</div></div>
+  </div>
+  <div class="fn"><div>ROS Wiki, &ldquo;ROS/EnvironmentVariables&rdquo;, wiki.ros.org/ROS/EnvironmentVariables</div></div>
+  <aside class="notes">These come from the ROS 1 wiki page on environment variables. ROS_MASTER_URI tells nodes where the master is, which links to Lecture 1: the master was the directory. ROS_PACKAGE_PATH lists where to search for packages. In ROS 2 there is no master, so that variable is gone and ROS_DOMAIN_ID groups nodes instead.</aside>
+</section>
+
+<section class="slide mcq" data-time="44:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q5</span>Which ROS 1 folder plays the role of the ROS 2 <b>install</b> folder?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>src</span></div><div class="opt"><span class="k">B</span><span>build</span></div><div class="opt"><span class="k">C</span><span>log</span></div><div class="opt ok"><span class="k">D</span><span>devel</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">In a catkin workspace the built results and <b>setup.bash</b> are in <b>devel</b>.</div>
+  </div>
+  <aside class="notes">Answer is D. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="46:00">
+  <h1>Summary: Workspaces and Environment</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Seven terms to remember from <b>Lecture 5</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px"><table class="rt" style="font-size:19px"><tr><th>Term</th><th>In one line</th></tr>
+<tr><th class="l">Workspace</th><td class="l">Folder with src, build, install, log</td></tr>
+<tr><th class="l">Underlay / overlay</th><td class="l">Base install / your workspace on top; overlay wins</td></tr>
+<tr><th class="l">Environment variable</th><td class="l">Name = value setting read by programs</td></tr>
+<tr><th class="l">Sourcing</th><td class="l">Run setup.bash in the current shell</td></tr>
+<tr><th class="l">.bashrc</th><td class="l">Runs in every new terminal; underlay first</td></tr>
+<tr><th class="l">ROS_DOMAIN_ID</th><td class="l">Groups nodes; default 0</td></tr>
+<tr><th class="l">catkin: devel</th><td class="l">ROS 1 counterpart of install</td></tr></table></div>
+  </div>
+  
+  <aside class="notes">Ask students to define each term before showing the line. Now we zoom out and review the whole unit.</aside>
+</section>
+
+<section class="slide" data-time="48:00">
+  <h1>Unit I Review</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Five lectures: from <b>why ROS exists</b> to a <b>working workspace</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px"><table class="rt" style="font-size:18px"><tr><th>Lecture</th><th>Key ideas</th></tr>
+<tr><th class="l">1 Middleware</th><td class="l">Distributions; middleware; ROS 1 master vs ROS 2 peer-to-peer</td></tr>
+<tr><th class="l">2 Graph and nodes</th><td class="l">ROS graph; nodes; parameter server</td></tr>
+<tr><th class="l">3 File system</th><td class="l">Packages and stacks</td></tr>
+<tr><th class="l">4 Build</th><td class="l">CMakeLists.txt; package.xml; catkin; colcon and ament</td></tr>
+<tr><th class="l">5 Workspaces</th><td class="l">src/build/install/log; sourcing; environment variables</td></tr></table>
+<div class="callout soft">Next lecture: <b>Unit II begins - ROS 2 communication: the publish-subscribe model and topics</b></div></div>
+  </div>
+  
+  <aside class="notes">This table reviews the unit using the lecture plan topics. Ask which row each student finds weakest. Unit II starts with the publish-subscribe model and topics, which is how the nodes you now know how to build actually talk.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<script src="deck/vendor/katex/katex.min.js"></script>
+<script src="deck/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="deck/deck.js"></script>
+</body>
+</html>

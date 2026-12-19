@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ROS Lecture 4</title>
+<link rel="stylesheet" href="deck/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="deck/deck.css">
+</head>
+<body>
+<!-- Controls: arrows or space = next; F = full screen; N = speaker notes; A = show all builds; 1-4 = pick an answer on quiz slides.
+     Open with ?all to show every build (used for the PDF). -->
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="arm" viewBox="0 0 100 100">
+      <rect x="18" y="84" width="46" height="10" rx="2" fill="currentColor"/>
+      <path d="M41 84 L41 60 L66 34" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="41" cy="60" r="7" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <circle cx="66" cy="34" r="6" fill="#fff" stroke="currentColor" stroke-width="4"/>
+      <path d="M66 34 L82 22 M76 14 L86 22 L80 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cam" viewBox="0 0 100 100">
+      <rect x="8" y="28" width="84" height="58" rx="8" fill="none" stroke="currentColor" stroke-width="7"/>
+      <path d="M34 28 L40 16 L60 16 L66 28" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+      <circle cx="50" cy="57" r="16" fill="none" stroke="currentColor" stroke-width="7"/>
+    </symbol>
+    <symbol id="chip" viewBox="0 0 100 100">
+      <rect x="18" y="18" width="64" height="64" rx="6" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M32 8v10M50 8v10M68 8v10M32 82v10M50 82v10M68 82v10M8 32h10M8 50h10M8 68h10M82 32h10M82 50h10M82 68h10" stroke="currentColor" stroke-width="5"/>
+    </symbol>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3F3F3F"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1591DC"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D51C39"/></marker>
+  </defs>
+</svg>
+<div id="deck" data-footer="VNR VJIET  ·  Robot Operating System  ·  Lecture 4">
+
+<section class="slide title" data-time="0:00">
+  <div class="org">VNR Vignana Jyothi Institute of Engineering and Technology, Hyderabad</div>
+  <div class="ttl">CMakeLists.txt, package.xml<br>and Build Systems</div>
+  <div class="sub">Robot Operating System · Unit I · Lecture 4</div>
+  <div class="date">AY 2026</div>
+  <div class="who">B.Tech IV Semester · Course 25PC1RA203</div>
+  <svg class="hero" viewBox="0 0 330 470">
+    <g fill="#DEEBF7" stroke="#1E4E79" stroke-width="4"><circle cx="70" cy="80" r="34"/><circle cx="250" cy="130" r="34"/><circle cx="90" cy="240" r="34"/></g>
+    <path d="M100 90 L220 125 M80 112 L88 205 M120 235 L222 150" stroke="#4BB8FA" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" class="flowing" fill="none"/>
+    <use href="#arm" x="150" y="290" width="170" height="170" style="color:#1E4E79"/>
+  </svg>
+  <aside class="notes">Welcome to Lecture 4.</aside>
+</section>
+
+<section class="slide" data-time="2:00">
+  <h1>Today in Four Steps</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>By the end you can explain <b>what building means</b>, the <b>two files</b> in a package, and <b>how ROS 1 and ROS 2 build</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 300" width="1154" height="300"><g class="f"><circle cx="145" cy="150" r="30" fill="#1E4E79"/><text x="145" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">1</text><text x="145" y="222" font-size="22" font-weight="700" text-anchor="middle">What is a build?</text><text x="145" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">source to program</text></g><g class="f"><path class="draw" pathLength="1" d="M174 150 L402 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="432" cy="150" r="30" fill="#3F3F3F"/><text x="432" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">2</text><text x="432" y="222" font-size="22" font-weight="700" text-anchor="middle">package.xml</text><text x="432" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">and CMakeLists.txt</text></g><g class="f"><path class="draw" pathLength="1" d="M461 150 L689 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="719" cy="150" r="30" fill="#1591DC"/><text x="719" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">3</text><text x="719" y="222" font-size="22" font-weight="700" text-anchor="middle">ROS 1: catkin</text><text x="719" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">catkin_make</text></g><g class="f"><path class="draw" pathLength="1" d="M748 150 L976 150" stroke="#D9D9D9" stroke-width="12" stroke-linecap="round"/><circle cx="1006" cy="150" r="30" fill="#D51C39"/><text x="1006" y="159" fill="#fff" font-size="26" font-weight="700" text-anchor="middle">4</text><text x="1006" y="222" font-size="22" font-weight="700" text-anchor="middle">ROS 2: colcon</text><text x="1006" y="250" font-size="17" fill="#3F3F3F" text-anchor="middle">ament, optional topic</text></g></svg></div>
+  </div>
+  
+  <aside class="notes">Last lecture we saw that a package is the unit of ROS code. Today we ask how that code becomes something we can run. First the idea of a build, then the two files every package carries, then how ROS 1 and ROS 2 do the building. The last part on colcon and ament is an optional topic added to the syllabus.</aside>
+</section>
+
+<section class="slide" data-time="4:00">
+  <h1>What Does "Build" Mean?</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A computer cannot run C++ source text. <b>Building</b> turns source code into a <b>program it can run</b>.</span></div>
+  <div class="body ctr ">
+<div class="defn f"><b>Compile</b>: translate source code into machine code. <b>Build</b>: do all steps needed to get a runnable result, compiling included.</div><div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 220" width="1154" height="220"><g class="f"><rect x="10" y="50" width="250" height="110" fill="#DEEBF7"/><text x="135.0" y="103.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Source code</text><text x="135.0" y="127.0" font-size="16" text-anchor="middle" fill="#3F3F3F">my_node.cpp</text></g><g class="f"><path d="M264 105 H394" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><text x="329" y="90" font-size="17" fill="#3F3F3F" text-anchor="middle">compile</text><rect x="398" y="50" width="250" height="110" fill="#BFBFBF"/><text x="523.0" y="103.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Compiler</text><text x="523.0" y="127.0" font-size="16" text-anchor="middle" fill="#3F3F3F">g++ and friends</text><path d="M652 105 H782" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="786" y="50" width="250" height="110" fill="#1591DC"/><text x="911.0" y="103.0" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">Executable</text><text x="911.0" y="127.0" font-size="16" text-anchor="middle" fill="#3F3F3F">ros2 run can start it</text></g><circle r="8" fill="#D51C39"><animateMotion dur="3s" repeatCount="indefinite" path="M140 105 H910"/></circle></svg></div><div class="callout soft f">Python is not compiled, but it must still be <b>installed</b> where ROS can find it</div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF pp. 84, 88-89</div></div>
+  <aside class="notes">Define compile first: translating human-readable source into machine code. A build is the whole recipe, which includes compiling and also copying results to the right place. Notice the red dot travelling left to right. In a big robot project there are dozens of packages and hundreds of files, so doing this by hand is not realistic. That leads to the next slide. Python nodes are not compiled, but the book still builds and installs them with colcon, which is why every package goes through the same step.</aside>
+</section>
+
+<section class="slide" data-time="6:00">
+  <h1>Build System and Build Tool</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Two layers do the work: a <b>build system</b> for one package, a <b>build tool</b> for many.</span></div>
+  <div class="body ctr ">
+<div class="cols" style="column-gap:50px"><div class="col" style="gap:16px;justify-content:center"><div class="defn f"><b>Build system</b>: rules that say how to build <b>one package</b> (what to compile, what it needs).</div><div class="defn f"><b>Build tool</b>: a program that runs the build system on <b>every package</b> of a workspace.</div></div><div class="col" style="justify-content:center"><svg viewBox="0 0 520 350" width="520" height="350"><g class="f"><rect x="20" y="10" width="480" height="80" fill="#1E4E79"/><text x="260" y="45" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Build tool</text><text x="260" y="73" font-size="18" fill="#fff" text-anchor="middle">ROS 2: colcon</text></g><g class="f"><rect x="20" y="105" width="480" height="80" fill="#1591DC"/><text x="260" y="140" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Build system</text><text x="260" y="168" font-size="18" fill="#fff" text-anchor="middle">ROS 2: ament  ·  ROS 1: catkin</text></g><g class="f"><rect x="20" y="200" width="480" height="60" fill="#DEEBF7"/><text x="260" y="238" font-size="24" font-weight="700" text-anchor="middle">CMake</text></g><g class="f"><rect x="20" y="275" width="480" height="60" fill="#D9D9D9"/><text x="260" y="313" font-size="24" font-weight="700" text-anchor="middle">Compiler</text></g></svg></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF p. 84</div><div>Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 3</div></div>
+  <aside class="notes">These two terms are easy to mix up, so keep them apart. A build system describes how one package is built. A build tool runs that for all packages. The stack on the right goes from the tool at the top down to the compiler. CMake sits under both catkin and ament. We build this stack from the bottom, starting with the two files you write in each package.</aside>
+</section>
+
+<section class="slide" data-time="8:00">
+  <h1>Two Files Steer the Build</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A C++ package carries <b>two files</b>: <b>package.xml</b> says <i>what</i> the package is, <b>CMakeLists.txt</b> says <i>how</i> to compile it.</span></div>
+  <div class="body ctr ">
+<div class="cols w40" style="column-gap:50px"><div class="col f" style="justify-content:center"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:22px;line-height:31px;white-space:pre;overflow:hidden;text-align:left">my_cpp_pkg/
+├── CMakeLists.txt
+├── include
+│   └── my_cpp_pkg
+├── package.xml
+└── src</pre></div><div class="col" style="justify-content:center;gap:14px"><div class="box left f"><b>package.xml</b>: information about the package and its dependencies on other packages</div><div class="box left f"><b>CMakeLists.txt</b>: instructions on how to compile your C++ nodes and create libraries</div><div class="callout soft f">A Python package uses <b>setup.py</b> instead of CMakeLists.txt</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF pp. 88-89</div></div>
+  <aside class="notes">This is the tree the book shows for a C++ package created with ros2 pkg create. Read the two roles aloud. package.xml is required for any kind of ROS 2 package. CMakeLists.txt is the compile recipe. A Python package has setup.py in its place. Next we take each file in turn, starting with package.xml.</aside>
+</section>
+
+<section class="slide mcq" data-time="11:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q1</span>What does a <b>build tool</b> such as colcon do?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>It writes the C++ source code of each node</span></div><div class="opt ok"><span class="k">B</span><span>It runs the build system on every package in a workspace</span></div><div class="opt"><span class="k">C</span><span>It replaces the compiler</span></div><div class="opt"><span class="k">D</span><span>It starts the nodes on the robot</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">A build tool runs the build system for <b>all packages</b> in the workspace. It does not write code, does not replace the compiler and does not run nodes (ros2 run does).</div>
+  </div>
+  <aside class="notes">Ask students to recall the stack: tool, system, CMake, compiler. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="13:00">
+  <h1>package.xml: The Package ID Card</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>package.xml holds the <b>metadata</b> of a package: who it is and what it needs.</span></div>
+  <div class="body ctr ">
+<div class="defn f"><b>Metadata</b> is data about the package itself, not the code inside it.</div><div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 250" width="1154" height="250"><g class="f"><rect x="10" y="20" width="200" height="90" fill="#DEEBF7"/><text x="110" y="73" font-size="24" font-weight="700" text-anchor="middle">Name</text></g><g class="f"><rect x="240" y="20" width="200" height="90" fill="#DEEBF7"/><text x="340" y="73" font-size="24" font-weight="700" text-anchor="middle">Version</text></g><g class="f"><rect x="470" y="20" width="200" height="90" fill="#DEEBF7"/><text x="570" y="73" font-size="24" font-weight="700" text-anchor="middle">Description</text></g><g class="f"><rect x="700" y="20" width="200" height="90" fill="#DEEBF7"/><text x="800" y="73" font-size="24" font-weight="700" text-anchor="middle">Licensing</text></g><g class="f"><rect x="930" y="20" width="200" height="90" fill="#DEEBF7"/><text x="1030" y="73" font-size="24" font-weight="700" text-anchor="middle">Authorship</text></g><g class="f"><rect x="320" y="150" width="520" height="80" fill="#1591DC"/><text x="580" y="200" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">Dependencies</text></g></svg></div>
+  </div>
+  <div class="fn"><div>Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 3, package.xml section</div><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF p. 88</div></div>
+  <aside class="notes">The book lists what package.xml carries: name, version, description, dependencies, licensing and authorship. Think of it as the ID card of the package. The most important part for building is the dependency list at the bottom. Remember the licence warning from ros2 pkg create: it appears because this file has no licence yet.</aside>
+</section>
+
+<section class="slide" data-time="15:00">
+  <h1>Dependencies in package.xml</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A <b>dependency</b> is another package that yours needs. Each one is <b>one line</b>.</span></div>
+  <div class="body ctr ">
+<div class="defn f"><b>Dependency</b>: a package whose code or messages your package uses, such as <b>rclpy</b> or <b>rclcpp</b>.</div><div class="cols" style="margin-top:6px;column-gap:40px"><div class="col f"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:22px;line-height:31px;white-space:pre;overflow:hidden;text-align:left">&lt;depend&gt;rclpy&lt;/depend&gt;
+&lt;depend&gt;example_interfaces&lt;/depend&gt;</pre></div><div class="col f"><div class="box left"><b>ros2 pkg create ... --dependencies rclpy</b> writes the first line for you</div></div></div><div class="callout f">New dependency later? <b>Add one line here</b>. Tags: <b>depend</b> (build and run), <b>buildtool_depend</b> (the build tool, e.g. ament_cmake)</div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF p. 87, Ch. 6</div></div>
+  <aside class="notes">In Chapter 4 we create the package with the dependencies option, which writes the first depend line. Later, when the node uses example_interfaces, the book says to add one more line to package.xml. The depend tag is the short form: the package is needed both to build and to run. The next slide shows the more specific tags.</aside>
+</section>
+
+<section class="slide" data-time="17:00">
+  <h1>Inside CMakeLists.txt</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>CMakeLists.txt is a recipe for <b>CMake</b>. First it <b>finds</b> every package it needs.</span></div>
+  <div class="body ctr ">
+<div class="defn f"><b>CMake</b> reads this recipe and prepares the compile steps, so the compiler can build your nodes.</div><div class="cols" style="column-gap:40px"><div class="col f" style="justify-content:center"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:22px;line-height:31px;white-space:pre;overflow:hidden;text-align:left"># find dependencies
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)</pre></div><div class="col" style="justify-content:center;gap:14px"><div class="box left f"><b>find_package</b>: look up a package; REQUIRED means stop with an error if it is missing</div><div class="box left f">The <b>rclcpp</b> line exists because of <b>--dependencies rclcpp</b></div></div></div><div class="callout f">New dependency in package.xml? Add a <b>find_package</b> line here too</div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, Ch. 5 and Ch. 6 (CMakeLists.txt edits)</div></div>
+  <aside class="notes">These lines are generated for you. The package.xml and CMakeLists.txt must agree: if you add a dependency to one, add it to the other. Many errors for beginners come from forgetting one of the two. Next, how we declare the program to build.</aside>
+</section>
+
+<section class="slide" data-time="19:00">
+  <h1>Declaring an Executable</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Three instructions turn a <b>.cpp file</b> into a program <b>ros2 run</b> can start.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col f" style="justify-content:center"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:19px;line-height:27px;white-space:pre;overflow:hidden;text-align:left">add_executable(test_node src/my_first_node.cpp)
+ament_target_dependencies(test_node rclcpp)
+install(TARGETS
+  test_node
+  DESTINATION lib/${PROJECT_NAME}/
+)</pre></div><div class="col" style="justify-content:center;gap:12px"><div class="box left f"><b>1.</b> Add the executable: name and source file</div><div class="box left f"><b>2.</b> Link its dependencies</div><div class="box left f"><b>3.</b> Install it so ros2 run finds it</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, Ch. 5 (building the C++ node)</div></div>
+  <aside class="notes">Read the three steps. Step one gives the executable a name, the one used in ros2 run, and its source file. Step two links the dependencies. Step three installs it into lib slash package name, so ros2 run can find it. For more executables, repeat steps one and two and add the name in the same install block. The last line of the file must stay ament_package().</aside>
+</section>
+
+<section class="slide mcq" data-time="22:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q2</span>You add <code>&lt;depend&gt;example_interfaces&lt;/depend&gt;</code> to package.xml of a C++ package. What else is needed in <b>CMakeLists.txt</b>?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>Nothing; package.xml is enough</span></div><div class="opt"><span class="k">B</span><span>Delete the install() block</span></div><div class="opt ok"><span class="k">C</span><span>A find_package(example_interfaces REQUIRED) line</span></div><div class="opt"><span class="k">D</span><span>Rename the package</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">For any new dependency, add a <code>find_package()</code> line. It also goes into <code>ament_target_dependencies()</code> of the executable that uses it.</div>
+  </div>
+  <aside class="notes">Link back to the two-files slide: what versus how. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="24:00">
+  <h1>ROS 1: The Catkin Build System</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>In ROS 1 the build system is <b>catkin</b>: CMake plus extra macros.</span></div>
+  <div class="body ctr ">
+<div class="defn f"><b>catkin</b> is the official ROS 1 build system. It combines <b>CMake macros</b> and Python scripts on top of normal CMake.</div><div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 230" width="1154" height="230"><g class="f"><rect x="10" y="40" width="260" height="110" fill="#DEEBF7"/><text x="140.0" y="93.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">Package</text><text x="140.0" y="117.0" font-size="16" text-anchor="middle" fill="#3F3F3F">package.xml + CMakeLists.txt</text><path d="M274 95 H404" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="408" y="40" width="260" height="110" fill="#1591DC"/><text x="538.0" y="93.0" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">catkin</text><text x="538.0" y="117.0" font-size="16" text-anchor="middle" fill="#3F3F3F">macros on top of CMake</text><path d="M672 95 H802" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="806" y="40" width="300" height="110" fill="#BFBFBF"/><text x="956.0" y="93.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">CMake</text><text x="956.0" y="117.0" font-size="16" text-anchor="middle" fill="#3F3F3F">then the compiler</text></g><text x="140" y="190" font-size="18" fill="#D51C39" font-weight="700" text-anchor="middle">ROS 1</text></svg></div><div class="callout soft f">A folder is a catkin package only if it has a <b>package.xml</b></div>
+  </div>
+  <div class="fn"><div>ROS 1 wiki, catkin conceptual overview, wiki.ros.org/catkin/conceptual_overview</div></div>
+  <aside class="notes">ROS 1 label. Catkin is the ROS 1 build system. It is not a new language: it adds ROS-specific macros and Python scripts on top of CMake. Catkin looks for package.xml to decide that a folder is a package. Next we see where catkin puts things.</aside>
+</section>
+
+<section class="slide" data-time="26:00">
+  <h1>ROS 1: Spaces of a Catkin Workspace</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>A catkin workspace keeps <b>source</b>, <b>build</b> and <b>devel</b> in separate folders.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 330" width="1154" height="330"><g class="f"><rect x="10" y="90" width="250" height="120" fill="#DEEBF7"/><text x="135.0" y="148.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">src/</text><text x="135.0" y="172.0" font-size="16" text-anchor="middle" fill="#3F3F3F">source space</text><text x="135" y="245" font-size="17" text-anchor="middle" fill="#3F3F3F">your packages</text></g><g class="f"><path d="M264 150 H394" stroke="#1591DC" stroke-width="3" marker-end="url(#ahb)"/><rect x="398" y="90" width="250" height="120" fill="#BFBFBF"/><text x="523.0" y="148.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">build/</text><text x="523.0" y="172.0" font-size="16" text-anchor="middle" fill="#3F3F3F">build space</text><text x="523" y="245" font-size="17" text-anchor="middle" fill="#3F3F3F">CMake cache, temporary files</text></g><g class="f"><path d="M652 150 H782" stroke="#1591DC" stroke-width="3" marker-end="url(#ahb)"/><rect x="786" y="90" width="250" height="120" fill="#1591DC"/><text x="911.0" y="148.0" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">devel/</text><text x="911.0" y="172.0" font-size="16" text-anchor="middle" fill="#3F3F3F">devel space</text><text x="911" y="245" font-size="17" text-anchor="middle" fill="#3F3F3F">built targets, setup files</text></g><circle r="8" fill="#D51C39"><animateMotion dur="4s" repeatCount="indefinite" path="M135 150 H911"/></circle><text x="1100" y="40" font-size="18" fill="#D51C39" font-weight="700" text-anchor="end">ROS 1</text></svg></div><div class="callout soft f">An optional <b>install space</b> comes from <b>catkin_make install</b></div>
+  </div>
+  <div class="fn"><div>ROS 1 wiki, catkin conceptual overview, wiki.ros.org/catkin/conceptual_overview</div></div>
+  <aside class="notes">ROS 1 label. In the source space you write code. The build space is where CMake runs and keeps its cache and intermediate files. The devel space holds the results laid out like an install, so you can run without installing. There is also an optional install space. Compare this with colcon later, which uses build, install and log.</aside>
+</section>
+
+<section class="slide" data-time="28:00">
+  <h1>ROS 1: Building with catkin_make</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>From the workspace root one command builds <b>all packages</b>.</span></div>
+  <div class="body ctr ">
+<div class="defn f"><b>catkin_make</b>: the ROS 1 command that builds every package in the source space.</div><div class="cols" style="margin-top:6px;column-gap:40px"><div class="col f" style="justify-content:center"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:22px;line-height:31px;white-space:pre;overflow:hidden;text-align:left">cd ~/catkin_ws
+catkin_make
+source devel/setup.bash</pre></div><div class="col" style="justify-content:center;gap:12px"><div class="box left f">Catkin finds packages by their <b>package.xml</b></div><div class="box left f">It sorts them by <b>dependencies</b>, then builds in that order</div></div></div>
+  </div>
+  <div class="fn"><div>ROS 1 wiki, catkin conceptual overview, wiki.ros.org/catkin/conceptual_overview</div></div>
+  <aside class="notes">ROS 1 label. Run catkin_make in the root of the workspace, which creates build and devel next to src. Catkin reads each package.xml, sorts the packages by their dependencies and builds them in that order. After that you source devel setup.bash so the shell finds the new programs. ROS 2 uses the same ideas with different names, as we see next.</aside>
+</section>
+
+<section class="slide" data-time="30:00">
+  <h1>ROS 1: CMakeLists.txt with Catkin Macros</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Same file, <b>catkin macros</b> inside, and the <b>order matters</b>.</span></div>
+  <div class="body ctr ">
+<div class="cols w60" style="column-gap:40px"><div class="col f" style="justify-content:center"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:18px;line-height:26px;white-space:pre;overflow:hidden;text-align:left">cmake_minimum_required(VERSION 2.8.3)
+project(my_package)
+find_package(catkin REQUIRED COMPONENTS roscpp)
+catkin_package()
+add_executable(my_node src/my_node.cpp)
+target_link_libraries(my_node ${catkin_LIBRARIES})</pre></div><div class="col" style="justify-content:center;gap:12px"><div class="box left f"><b>find_package(catkin ...)</b> pulls in the dependencies</div><div class="box left f"><b>catkin_package()</b> must come <b>before</b> any add_executable</div><div class="callout soft f">Names such as my_package are examples</div></div></div>
+  </div>
+  <div class="fn"><div>ROS 1 wiki, catkin/CMakeLists.txt, wiki.ros.org/catkin/CMakeLists.txt</div></div>
+  <aside class="notes">ROS 1 label. This is a short skeleton in the order the wiki requires: minimum CMake version, project name, find_package for catkin and its components, catkin_package, then the targets. Compare with the ament lines you saw before: find_package and add_executable are the same CMake commands; the ROS-specific parts differ.</aside>
+</section>
+
+<section class="slide mcq" data-time="33:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q3</span>In a <b>ROS 1</b> workspace, which folder holds the <b>built programs</b> after <code>catkin_make</code>?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>src</span></div><div class="opt ok"><span class="k">B</span><span>devel</span></div><div class="opt"><span class="k">C</span><span>log</span></div><div class="opt"><span class="k">D</span><span>launch</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f"><b>devel</b> (the devel space) holds built targets. <b>src</b> is where your source packages live. A catkin workspace has no <b>log</b> folder by default.</div>
+  </div>
+  <aside class="notes">Ask: which folders appear next to src after catkin_make? Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="35:00">
+  <h1>ROS 2: The Ament Build System<span class="pill" style="font-size:15px;vertical-align:middle;margin-left:14px;padding:2px 14px">Optional topic</span></h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>In ROS 2 the build system is <b>ament</b>. You pick one with the <b>build type</b> when creating a package.</span></div>
+  <div class="body ctr ">
+<div class="cols" style="column-gap:40px"><div class="col f"><div class="colhead">C++ package</div><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:18px;line-height:26px;white-space:pre;overflow:hidden;text-align:left">ros2 pkg create my_cpp_pkg \
+  --build-type ament_cmake</pre><div class="box" style="margin-top:12px">uses <b>CMakeLists.txt</b></div></div><div class="col f"><div class="colhead">Python package</div><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:18px;line-height:26px;white-space:pre;overflow:hidden;text-align:left">ros2 pkg create my_py_pkg \
+  --build-type ament_python</pre><div class="box" style="margin-top:12px">uses <b>setup.py</b></div></div></div><div class="callout soft f">ament_cmake builds on <b>CMake</b>, like catkin</div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF pp. 87-89</div></div>
+  <aside class="notes">Optional topic. In ROS 2 the build system is called ament. For C++ the build type is ament_cmake and the package has CMakeLists.txt. For Python it is ament_python and the package has setup.py. Both still have package.xml. You already chose these in the package creation commands last lecture.</aside>
+</section>
+
+<section class="slide" data-time="37:00">
+  <h1>Colcon: One Tool, Many Packages<span class="pill" style="font-size:15px;vertical-align:middle;margin-left:14px;padding:2px 14px">Optional topic</span></h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span><b>colcon</b> finds every package, reads its dependencies and builds them <b>in the right order</b>.</span></div>
+  <div class="body ctr ">
+<div class="defn f"><b>colcon</b> is the ROS 2 build tool. It runs the build system of each package in a workspace.</div><div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 270" width="1154" height="270"><defs><marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3F3F3F"/></marker></defs><g class="f"><rect x="40" y="95" width="230" height="80" fill="#DEEBF7"/><text x="155" y="143" font-size="22" font-weight="700" text-anchor="middle">interfaces_pkg</text><text x="155" y="215" font-size="17" text-anchor="middle" fill="#3F3F3F">no dependency: built first</text></g><g class="f"><path d="M274 120 L394 70" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><path d="M274 150 L394 200" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="398" y="30" width="230" height="80" fill="#DEEBF7"/><text x="513" y="78" font-size="22" font-weight="700" text-anchor="middle">py_pkg</text><rect x="398" y="160" width="230" height="80" fill="#DEEBF7"/><text x="513" y="208" font-size="22" font-weight="700" text-anchor="middle">cpp_pkg</text></g><g class="f"><path d="M632 70 L752 120" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><path d="M632 200 L752 150" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="756" y="95" width="230" height="80" fill="#DEEBF7"/><text x="871" y="143" font-size="22" font-weight="700" text-anchor="middle">robot_app_pkg</text><text x="871" y="215" font-size="17" text-anchor="middle" fill="#3F3F3F">needs both: built last</text></g><g class="f"><circle r="14" fill="#D51C39" opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.2;0.25;1" dur="6s" repeatCount="indefinite"/><animate attributeName="cx" values="155;155;513;513;871;871" keyTimes="0;0.2;0.4;0.6;0.8;1" dur="6s" repeatCount="indefinite"/><animate attributeName="cy" values="135;135;70;200;135;135" keyTimes="0;0.2;0.4;0.6;0.8;1" dur="6s" repeatCount="indefinite"/></circle><text x="1080" y="125" font-size="18" font-weight="700" fill="#D51C39" text-anchor="middle">build</text><text x="1080" y="150" font-size="18" font-weight="700" fill="#D51C39" text-anchor="middle">order</text></g></svg></div><div class="callout soft f">Arrows mean "is needed by". Package names are illustrative</div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF pp. 84, 89</div><div>Joseph and Cacace, <i>Mastering ROS 2 for Robotics Programming</i>, 4th ed., Packt, 2025, Ch. 3, colcon section</div></div>
+  <aside class="notes">Optional topic. Colcon is the build tool. It looks into src, finds each package by its package.xml, reads the dependencies and builds each package after the ones it needs. In the picture the red dot visits packages in build order. The names are made up for illustration. The book (PDF p. 89) shows colcon starting two independent packages together and finishing them as they complete.</aside>
+</section>
+
+<section class="slide" data-time="39:00">
+  <h1>Running colcon build<span class="pill" style="font-size:15px;vertical-align:middle;margin-left:14px;padding:2px 14px">Optional topic</span></h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Always run it from the <b>workspace root</b>. Look for <b>Finished</b> for each package.</span></div>
+  <div class="body ctr ">
+<div class="cols" style="column-gap:40px"><div class="col f" style="justify-content:center"><pre style="margin:0;background:#F2F2F2;padding:14px 18px;font-family:Menlo,Consolas,monospace;font-size:17px;line-height:24px;white-space:pre;overflow:hidden;text-align:left">$ cd ~/ros2_ws/
+$ colcon build
+Starting &gt;&gt;&gt; my_cpp_pkg
+Starting &gt;&gt;&gt; my_py_pkg
+Finished &lt;&lt;&lt; my_py_pkg [1.60s]
+Finished &lt;&lt;&lt; my_cpp_pkg [3.46s]
+Summary: 2 packages finished [3.72s]</pre></div><div class="col" style="justify-content:center;gap:12px"><div class="box left f"><b>Finished &lt;&lt;&lt;</b> means the package built, even with warnings</div><div class="box left f">Wrong folder? Delete the new <b>build, install, log</b> and rerun</div></div></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF pp. 84, 89</div></div>
+  <aside class="notes">Optional topic. This output is from the book. Colcon prints Starting and Finished for every package. A Finished line means success, even if warnings were shown. Run it from the root of the workspace. If you ran it somewhere else by mistake, remove the new build, install and log folders and go back to the root.</aside>
+</section>
+
+<section class="slide" data-time="41:00">
+  <h1>What colcon Creates<span class="pill" style="font-size:15px;vertical-align:middle;margin-left:14px;padding:2px 14px">Optional topic</span></h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>After a build the workspace has <b>three new folders</b> next to <b>src</b>.</span></div>
+  <div class="body ctr ">
+<div style="flex:1;display:flex;align-items:center"><svg viewBox="0 0 1154 300" width="1154" height="300"><g class="f"><rect x="10" y="100" width="200" height="100" fill="#DEEBF7"/><text x="110.0" y="148.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">src</text><text x="110.0" y="172.0" font-size="16" text-anchor="middle" fill="#3F3F3F">your code</text></g><g class="f"><path d="M214 150 H284" stroke="#3F3F3F" stroke-width="3" marker-end="url(#ah)"/><rect x="288" y="20" width="250" height="80" fill="#BFBFBF"/><text x="413.0" y="58.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">build</text><text x="413.0" y="82.0" font-size="16" text-anchor="middle" fill="#3F3F3F">intermediate files</text><rect x="288" y="110" width="250" height="80" fill="#1591DC" stroke="#1E4E79" stroke-width="2.5"/><text x="413.0" y="148.0" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">install</text><text x="413.0" y="172.0" font-size="16" text-anchor="middle" fill="#3F3F3F">ready to run</text><rect x="288" y="200" width="250" height="80" fill="#D9D9D9"/><text x="413.0" y="238.0" font-size="22" font-weight="700" text-anchor="middle" fill="#000">log</text><text x="413.0" y="262.0" font-size="16" text-anchor="middle" fill="#3F3F3F">one log per build</text></g><g class="f"><text x="570" y="152" font-size="22" font-weight="700" fill="#1E4E79">Most important:</text><text x="570" y="182" font-size="20" fill="#3F3F3F">nodes are installed here,</text><text x="570" y="210" font-size="20" fill="#3F3F3F">and it holds setup.bash</text></g></svg></div><div class="callout f">After every build: <b>source ~/ros2_ws/install/setup.bash</b></div>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF pp. 84-85</div></div>
+  <aside class="notes">Optional topic. Compare with catkin: there the results went to devel; here they go to install. The book says build holds intermediate files, log holds the logs of each build, and install is where all your nodes are installed. In install you find setup.bash. You must source it after each build so the shell knows the new nodes. In the .bashrc, source the ROS installation first, then the workspace.</aside>
+</section>
+
+<section class="slide mcq" data-time="44:00">
+  <h1>Check Your Understanding</h1>
+  <svg class="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#3F3F3F" stroke-width="8"/><text x="50" y="68" font-size="52" font-weight="700" text-anchor="middle" fill="#3F3F3F">?</text></svg>
+  <div class="lead"><span><span class="qtag">Q4</span>After <code>colcon build</code> in <code>~/ros2_ws</code>, which folder do you <b>source</b> a <code>setup.bash</code> from?</span></div>
+  <div class="body nofn ctr">
+    <div class="opts"><div class="opt"><span class="k">A</span><span>build</span></div><div class="opt"><span class="k">B</span><span>log</span></div><div class="opt"><span class="k">C</span><span>src</span></div><div class="opt ok"><span class="k">D</span><span>install</span></div></div>
+    <div class="hint">Pick an answer (click or press 1–4), then click again to reveal it</div>
+    <div class="callout soft f">Nodes are installed in <b>install</b>, which holds <code>setup.bash</code>. <b>build</b> has intermediate files, <b>log</b> has logs, <b>src</b> has your code.</div>
+  </div>
+  <aside class="notes">Reinforce: install is where the runnable results live. Give the class about a minute. Ask for a show of hands per option before revealing.</aside>
+</section>
+
+<section class="slide" data-time="46:00">
+  <h1>Catkin vs Ament and Colcon</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Same ideas, new names: ROS 2 splits the work into <b>system</b> and <b>tool</b>.</span></div>
+  <div class="body ctr ">
+<table class="rt" style="font-size:25px;width:100%"><tr><th></th><th>ROS 1</th><th>ROS 2</th></tr><tr><th class="l">Build system</th><td class="l">catkin</td><td class="l">ament_cmake, ament_python</td></tr><tr><th class="l">Build tool</th><td class="l">catkin_make</td><td class="l">colcon build</td></tr><tr><th class="l">Package files</th><td class="l">package.xml, CMakeLists.txt</td><td class="l">package.xml + CMakeLists.txt or setup.py</td></tr><tr><th class="l">Output folders</th><td class="l">build, devel</td><td class="l">build, install, log</td></tr><tr><th class="l">Source the result</th><td class="l">devel/setup.bash</td><td class="l">install/setup.bash</td></tr></table>
+  </div>
+  <div class="fn"><div>Renard, <i>ROS 2 from Scratch</i>, Packt, 2024, Ch. 4, PDF pp. 84-89</div><div>ROS 1 wiki, catkin conceptual overview, wiki.ros.org/catkin/conceptual_overview</div></div>
+  <aside class="notes">Walk down the rows. Both generations use package.xml and CMake. The big change is naming and structure: ROS 1 catkin and catkin_make, ROS 2 ament and colcon. Output folders differ: devel against install and log. Colcon and ament are an optional topic, but this table is useful for exams on both.</aside>
+</section>
+
+<section class="slide" data-time="48:00">
+  <h1>Summary</h1>
+  <svg class="mark" viewBox="0 0 100 100"><use href="#arm" width="100" height="100" style="color:#3F3F3F"/></svg>
+  <div class="lead"><span>Seven terms to remember from <b>Lecture 4</b>.</span></div>
+  <div class="body nofn ctr ">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px"><table class="rt" style="font-size:19px;width:100%"><tr><th>Term</th><th>In one line</th></tr><tr><th class="l">Build</th><td class="l">turn source code into something that runs</td></tr><tr><th class="l">package.xml</th><td class="l">metadata and dependencies of a package</td></tr><tr><th class="l">CMakeLists.txt</th><td class="l">recipe telling CMake how to compile C++</td></tr><tr><th class="l">catkin</th><td class="l">ROS 1 build system; built with catkin_make</td></tr><tr><th class="l">ament</th><td class="l">ROS 2 build system (ament_cmake, ament_python)</td></tr><tr><th class="l">colcon</th><td class="l">ROS 2 build tool; builds all packages in order</td></tr><tr><th class="l">build, install, log</th><td class="l">folders created by colcon build</td></tr></table><div class="callout soft">Next lecture: <b>workspaces and environment variables</b></div></div>
+  </div>
+  
+  <aside class="notes">Ask students to define each term before you show the line. Next lecture we look at workspaces and environment variables, and why you must source a setup file.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<script src="deck/vendor/katex/katex.min.js"></script>
+<script src="deck/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="deck/deck.js"></script>
+</body>
+</html>
