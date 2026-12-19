@@ -5,8 +5,12 @@
   import { lectures, units } from '#lib/lectures.js';
   import { notes } from '#lib/data/content.js';
 
-  const intro = lectures.filter((l) => l.unit === 'Intro');
-  const byUnit = units.map((u) => ({ ...u, items: lectures.filter((l) => l.unit === u.id) }));
+  let q = $state('');
+  const text = (l) => (`Lecture ${l.n} ` + l.topics.map((t) => t.name + (t.new ? ' optional' : '')).join(' ') + ' ' + JSON.stringify(l.refs)).toLowerCase();
+  const words = $derived(q.toLowerCase().split(/\s+/).filter(Boolean));
+  const shown = $derived(lectures.filter((l) => words.every((w) => text(l).includes(w))));
+  const intro = $derived(shown.filter((l) => l.unit === 'Intro'));
+  const byUnit = $derived(units.map((u) => ({ ...u, items: shown.filter((l) => l.unit === u.id) })).filter((u) => u.items.length));
   const anchor = (id) => id.replace(' ', '-');
 </script>
 
@@ -14,6 +18,9 @@
 
 <div class="wrap section">
   <h1>Lecture Plan</h1>
+
+  <input class="search" type="search" placeholder="Search topics, references or lecture number" aria-label="Search the lecture plan" bind:value={q} />
+  {#if q && !shown.length}<p class="muted">No lecture matches "{q}".</p>{/if}
 
   <nav class="units" aria-label="Jump to unit">
     <a href="#Intro">Lecture 0</a>
@@ -33,11 +40,13 @@
     </div>
   {/snippet}
 
+  {#if intro.length}
   <section id="Intro" class="unit">
     <h2>Introduction</h2>
     <div class="head"><span>Lecture</span><span>Topics</span><span>References</span><span>Materials</span></div>
     {#each intro as l}{@render row(l)}{/each}
   </section>
+  {/if}
 
   {#each byUnit as u}
     <section id={anchor(u.id)} class="unit">
@@ -53,6 +62,8 @@
   .callout h3 { margin-bottom: 6px; }
   .callout ul { margin: 8px 0 12px; padding-left: 20px; }
   .small { font-size: 0.88rem; margin: 0; }
+  .search { width: 100%; max-width: 460px; margin-top: 18px; padding: 10px 16px; font: inherit; border: 1.5px solid var(--border); border-radius: 999px; background: #fff; color: var(--foreground); }
+  .search:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
   .units { position: sticky; top: 65px; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; background: var(--background); border-bottom: 1.5px solid var(--border); margin-bottom: 6px; margin-top: 18px; }
   .units a { font-family: var(--font-head); font-weight: 600; font-size: 0.92rem; text-decoration: none; padding: 5px 14px; border-radius: 999px; border: 1.5px solid var(--primary); color: var(--primary); }
   .units a:hover { background: var(--primary); color: #fff; }
